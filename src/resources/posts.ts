@@ -97,7 +97,7 @@ export class PostsResource {
     const stagedBody = collectFiles(body, undefined, files) as Record<string, unknown>;
     if (!files.length) return stagedBody;
     const platform = body.platform as Platform;
-    if (!['instagram', 'facebook', 'tiktok', 'youtube', 'x', 'bluesky'].includes(platform)) throw new TypeError('A supported platform is required for media upload');
+    if (!['instagram', 'facebook', 'tiktok', 'youtube', 'x', 'bluesky', 'threads'].includes(platform)) throw new TypeError('A supported platform is required for media upload');
     const accountId = body.accountId;
     if (typeof accountId !== 'string') throw new TypeError('accountId is required for media upload');
     const profileId = await resolveProfileId(this.transport, accountId, typeof body.profileId === 'string' ? body.profileId : undefined, options);
@@ -117,6 +117,10 @@ export class PostsResource {
   }
   deleteBlueskyPost(args: { readonly path: Path<'deleteBlueskyPost'>; readonly query: JsonQuery<'deleteBlueskyPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteBlueskyPost'>>> {
     return this.transport.request({ operation: operations.deleteBlueskyPost, path: args.path, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });
+  }
+  /** Delete a Threads post by its `providerId`. Threads allows 100 deletes a day per account. */
+  deleteThreadsPost(args: { readonly path: Path<'deleteThreadsPost'>; readonly query: JsonQuery<'deleteThreadsPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteThreadsPost'>>> {
+    return this.transport.request({ operation: operations.deleteThreadsPost, path: args.path, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });
   }
   getInstagramPostStatus(args: { readonly query: JsonQuery<'getInstagramPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<InstagramPostStatusResponse>> {
     return this.transport.request({ operation: operations.getInstagramPostStatus, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });

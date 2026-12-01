@@ -3,7 +3,7 @@
   "info": {
     "title": "Adeli API",
     "version": "1.0.0",
-    "summary": "One REST API to publish, comment, message, and read analytics on Instagram, Facebook, TikTok, YouTube, X, Bluesky, and LinkedIn.",
+    "summary": "One REST API to publish, comment, message, and read analytics on Instagram, Facebook, TikTok, YouTube, X, Bluesky, Threads, and LinkedIn.",
     "description": "Adeli maintains the developer app on every network, completes each platform's review, and manages OAuth and token refresh, so you hold one API key. Your first 3 connected accounts are free. Guides and examples: https://www.tryadeli.com/docs",
     "contact": {
       "name": "Adeli",
@@ -182,6 +182,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -1020,6 +1021,7 @@
                       "youtube",
                       "x",
                       "bluesky",
+                      "threads",
                       "linkedin",
                       "linkedin_ads"
                     ]
@@ -1108,6 +1110,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin",
                         "linkedin_ads"
                       ]
@@ -1344,6 +1347,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin",
                         "linkedin_ads"
                       ]
@@ -1517,6 +1521,7 @@
                 "youtube",
                 "x",
                 "bluesky",
+                "threads",
                 "linkedin",
                 "linkedin_ads"
               ]
@@ -1585,6 +1590,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -1794,6 +1800,7 @@
                                   "youtube",
                                   "x",
                                   "bluesky",
+                                  "threads",
                                   "linkedin",
                                   "linkedin_ads"
                                 ]
@@ -1842,6 +1849,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -1956,6 +1964,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -2165,6 +2174,7 @@
                                   "youtube",
                                   "x",
                                   "bluesky",
+                                  "threads",
                                   "linkedin",
                                   "linkedin_ads"
                                 ]
@@ -2213,6 +2223,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -2372,6 +2383,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -2581,6 +2593,7 @@
                                   "youtube",
                                   "x",
                                   "bluesky",
+                                  "threads",
                                   "linkedin",
                                   "linkedin_ads"
                                 ]
@@ -2629,6 +2642,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -2705,6 +2719,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -2914,6 +2929,7 @@
                                   "youtube",
                                   "x",
                                   "bluesky",
+                                  "threads",
                                   "linkedin",
                                   "linkedin_ads"
                                 ]
@@ -2962,6 +2978,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -3119,6 +3136,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin",
                         "linkedin_ads"
                       ]
@@ -3329,6 +3347,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin",
                         "linkedin_ads"
                       ]
@@ -3616,7 +3635,8 @@
                               "instagram",
                               "tiktok",
                               "facebook",
-                              "youtube"
+                              "youtube",
+                              "threads"
                             ]
                           },
                           "refreshed": {
@@ -3663,6 +3683,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -3733,7 +3754,8 @@
                               "instagram",
                               "tiktok",
                               "facebook",
-                              "youtube"
+                              "youtube",
+                              "threads"
                             ]
                           },
                           "refreshed": {
@@ -3780,6 +3802,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -3911,6 +3934,7 @@
                 "youtube",
                 "x",
                 "bluesky",
+                "threads",
                 "linkedin",
                 "linkedin_ads"
               ]
@@ -3988,6 +4012,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -4158,6 +4183,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -4230,6 +4256,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -4400,6 +4427,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -4546,7 +4574,7 @@
       "post": {
         "operationId": "createPost",
         "summary": "Publish a post",
-        "description": "Publish to Instagram, Facebook, TikTok, YouTube, X, Bluesky, or LinkedIn. A LinkedIn post takes at most one of `image`, `images` (2–20 staged images), `video` (one staged MP4), or `document` (one staged PDF with a title), plus optional `mentions`. Instagram requests using only staged upload references are durably accepted with 202 and a status URL; legacy base64 or URL inputs remain synchronous during the compatibility window. Send `multipart/form-data` only for TikTok uploads on this shared endpoint.",
+        "description": "Publish to Instagram, Facebook, TikTok, YouTube, X, Bluesky, Threads, or LinkedIn. A Threads post takes `text` and up to 20 `media` items (two or more make a carousel), with optional `replyControl`, `topicTag`, and a `thread` of replies; a thread that stops part-way answers 207. A LinkedIn post takes at most one of `image`, `images` (2–20 staged images), `video` (one staged MP4), or `document` (one staged PDF with a title), plus optional `mentions`. Instagram requests using only staged upload references are durably accepted with 202 and a status URL; legacy base64 or URL inputs remain synchronous during the compatibility window. Send `multipart/form-data` only for TikTok uploads on this shared endpoint.",
         "tags": [
           "Posts"
         ],
@@ -6534,6 +6562,203 @@
                     "properties": {
                       "platform": {
                         "type": "string",
+                        "const": "threads"
+                      },
+                      "accountId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "profileId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 25000
+                      },
+                      "media": {
+                        "maxItems": 20,
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "content_type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "image/jpeg",
+                                    "image/png",
+                                    "image/webp"
+                                  ]
+                                },
+                                "base64": {
+                                  "type": "string",
+                                  "minLength": 4,
+                                  "maxLength": 11184812
+                                },
+                                "altText": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "content_type",
+                                "base64"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                "altText": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "upload_id": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 300
+                                },
+                                "altText": {
+                                  "type": "string",
+                                  "maxLength": 1000
+                                }
+                              },
+                              "required": [
+                                "upload_id"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "replyControl": {
+                        "type": "string",
+                        "enum": [
+                          "everyone",
+                          "accounts_you_follow",
+                          "mentioned_only",
+                          "parent_post_author_only",
+                          "followers_only"
+                        ]
+                      },
+                      "topicTag": {
+                        "type": "string"
+                      },
+                      "thread": {
+                        "maxItems": 24,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "text": {
+                              "type": "string",
+                              "maxLength": 25000
+                            },
+                            "media": {
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "content_type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "image/jpeg",
+                                          "image/png",
+                                          "image/webp"
+                                        ]
+                                      },
+                                      "base64": {
+                                        "type": "string",
+                                        "minLength": 4,
+                                        "maxLength": 11184812
+                                      },
+                                      "altText": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "content_type",
+                                      "base64"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "url": {
+                                        "type": "string",
+                                        "format": "uri"
+                                      },
+                                      "altText": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "url"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "upload_id": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "altText": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                      }
+                                    },
+                                    "required": [
+                                      "upload_id"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "text"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "platform",
+                      "accountId",
+                      "text"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "platform": {
+                        "type": "string",
                         "const": "linkedin"
                       },
                       "accountId": {
@@ -6781,6 +7006,37 @@
                     ]
                   }
                 },
+                "threadsText": {
+                  "summary": "Threads post",
+                  "value": {
+                    "platform": "threads",
+                    "accountId": "00000000-0000-4000-8000-000000000002",
+                    "text": "Our autumn blend is back.",
+                    "topicTag": "Coffee"
+                  }
+                },
+                "threadsCarousel": {
+                  "summary": "Threads carousel",
+                  "value": {
+                    "platform": "threads",
+                    "accountId": "00000000-0000-4000-8000-000000000002",
+                    "text": "Three roasts, one autumn.",
+                    "media": [
+                      {
+                        "upload_id": "threads/staging/opaque-1.jpg",
+                        "altText": "A light roast"
+                      },
+                      {
+                        "upload_id": "threads/staging/opaque-2.jpg",
+                        "altText": "A medium roast"
+                      },
+                      {
+                        "upload_id": "threads/staging/opaque-3.jpg",
+                        "altText": "A dark roast"
+                      }
+                    ]
+                  }
+                },
                 "linkedinImage": {
                   "summary": "LinkedIn image",
                   "value": {
@@ -6931,6 +7187,7 @@
                             "youtube",
                             "x",
                             "bluesky",
+                            "threads",
                             "linkedin"
                           ]
                         },
@@ -7140,7 +7397,8 @@
                           "type": "string",
                           "enum": [
                             "x",
-                            "bluesky"
+                            "bluesky",
+                            "threads"
                           ]
                         },
                         "accountId": {
@@ -7556,7 +7814,8 @@
                       "type": "string",
                       "enum": [
                         "x",
-                        "bluesky"
+                        "bluesky",
+                        "threads"
                       ]
                     },
                     "accountId": {
@@ -7822,12 +8081,13 @@
                       "youtube",
                       "x",
                       "bluesky",
+                      "threads",
                       "linkedin"
                     ]
                   },
                   "platforms": {
                     "minItems": 1,
-                    "maxItems": 7,
+                    "maxItems": 8,
                     "type": "array",
                     "items": {
                       "type": "string",
@@ -7838,6 +8098,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin"
                       ]
                     }
@@ -8116,6 +8377,7 @@
                             "youtube",
                             "x",
                             "bluesky",
+                            "threads",
                             "linkedin"
                           ]
                         },
@@ -8324,6 +8586,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -8520,6 +8783,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -8716,6 +8980,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -8905,6 +9170,7 @@
                 "youtube",
                 "x",
                 "bluesky",
+                "threads",
                 "linkedin"
               ]
             },
@@ -9066,6 +9332,7 @@
                                     "youtube",
                                     "x",
                                     "bluesky",
+                                    "threads",
                                     "linkedin"
                                   ]
                                 },
@@ -9304,6 +9571,7 @@
                             "youtube",
                             "x",
                             "bluesky",
+                            "threads",
                             "linkedin"
                           ]
                         },
@@ -9487,6 +9755,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -9755,6 +10024,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -10023,6 +10293,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -10273,6 +10544,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -10553,6 +10825,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin"
                             ]
                           },
@@ -11470,6 +11743,154 @@
         }
       }
     },
+    "/api/v1/posts/threads/{postId}": {
+      "delete": {
+        "operationId": "deleteThreadsPost",
+        "summary": "Delete a Threads post",
+        "description": "Deletes the post at Threads. `postId` is the post's `providerId`. Threads allows 100 deletes a day per account.",
+        "tags": [
+          "Posts"
+        ],
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "description": "The provider's post id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "providerId": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "platform": {
+                      "type": "string",
+                      "const": "threads"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "accountId",
+                    "providerId",
+                    "deleted",
+                    "platform"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/posts/instagram/status": {
       "get": {
         "operationId": "getInstagramPostStatus",
@@ -11584,6 +12005,7 @@
                                 "youtube",
                                 "x",
                                 "bluesky",
+                                "threads",
                                 "linkedin"
                               ]
                             },
@@ -13901,6 +14323,7 @@
                 "youtube",
                 "x",
                 "bluesky",
+                "threads",
                 "linkedin",
                 "linkedin_ads"
               ]
@@ -14137,6 +14560,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -14346,6 +14770,7 @@
                               "youtube",
                               "x",
                               "bluesky",
+                              "threads",
                               "linkedin",
                               "linkedin_ads"
                             ]
@@ -29548,7 +29973,8 @@
                       "whatsapp",
                       "youtube",
                       "x",
-                      "bluesky"
+                      "bluesky",
+                      "threads"
                     ]
                   },
                   "accountId": {
@@ -29660,7 +30086,8 @@
                           "whatsapp",
                           "youtube",
                           "x",
-                          "bluesky"
+                          "bluesky",
+                          "threads"
                         ]
                       },
                       "message": {
@@ -29700,6 +30127,7 @@
               "youtube",
               "x",
               "bluesky",
+              "threads",
               "linkedin",
               "linkedin_ads"
             ]
@@ -29799,6 +30227,7 @@
               "youtube",
               "x",
               "bluesky",
+              "threads",
               "linkedin",
               "linkedin_ads"
             ]
@@ -29929,6 +30358,7 @@
               "youtube",
               "x",
               "bluesky",
+              "threads",
               "linkedin",
               "linkedin_ads"
             ]
@@ -30138,6 +30568,7 @@
                   "youtube",
                   "x",
                   "bluesky",
+                  "threads",
                   "linkedin",
                   "linkedin_ads"
                 ]
@@ -30183,6 +30614,7 @@
               "youtube",
               "x",
               "bluesky",
+              "threads",
               "linkedin"
             ]
           },
@@ -30575,6 +31007,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin"
                   ]
                 },
@@ -30698,6 +31131,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin",
                     "linkedin_ads"
                   ]
@@ -30907,6 +31341,7 @@
                         "youtube",
                         "x",
                         "bluesky",
+                        "threads",
                         "linkedin",
                         "linkedin_ads"
                       ]
@@ -30955,6 +31390,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin",
                     "linkedin_ads"
                   ]
@@ -31012,6 +31448,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin"
                   ]
                 },
@@ -31182,6 +31619,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin",
                     "linkedin_ads"
                   ]
@@ -31385,6 +31823,7 @@
                     "youtube",
                     "x",
                     "bluesky",
+                    "threads",
                     "linkedin",
                     "linkedin_ads"
                   ]

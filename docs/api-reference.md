@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `882e0d3d0cacf2e036a2a2c721d2b0cc0a1e3ae584aef7ef21e4a33a02d0c9ea`
+- Candidate OpenAPI SHA-256: `742f9328236f6fbe3fa46f204c391e0656de331dd56a066651a7c66c74ab1afb`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -30,6 +30,7 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | posts | `uploadYouTubeVideo(args: { readonly body: YouTubeUploadBody \| YouTubeStagedUploadBody }, options: DirectUploadOptions = {}): Promise<ApiResponse<YouTubeUploadResponse>>` | POST | `/posts/youtube` | [api/posts/upload-youtube-video-file](https://www.tryadeli.com/docs/api/posts/upload-youtube-video-file) |
 | posts | `deleteXPost(args: { readonly path: Path<'deleteXPost'>; readonly query: JsonQuery<'deleteXPost'> }, options: RequestOptions = {}): Promise<ApiResponse<DeletePostResponse>>` | DELETE | `/posts/x/{postId}` | [api/posts/delete-x-post](https://www.tryadeli.com/docs/api/posts/delete-x-post) |
 | posts | `deleteBlueskyPost(args: { readonly path: Path<'deleteBlueskyPost'>; readonly query: JsonQuery<'deleteBlueskyPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteBlueskyPost'>>>` | DELETE | `/posts/bluesky/{postId}` | [api/posts/delete-bluesky-post](https://www.tryadeli.com/docs/api/posts/delete-bluesky-post) |
+| posts | `deleteThreadsPost(args: { readonly path: Path<'deleteThreadsPost'>; readonly query: JsonQuery<'deleteThreadsPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteThreadsPost'>>>` | DELETE | `/posts/threads/{postId}` | [api/posts/delete-threads-post](https://www.tryadeli.com/docs/api/posts/delete-threads-post) |
 | posts | `getInstagramPostStatus(args: { readonly query: JsonQuery<'getInstagramPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<InstagramPostStatusResponse>>` | GET | `/posts/instagram/status` | [api/posts/get-instagram-publish-status](https://www.tryadeli.com/docs/api/posts/get-instagram-publish-status) |
 | posts | `listInstagramStories(args: { readonly query: ListInstagramStoriesQuery }, options: RequestOptions = {}): Promise<ApiResponse<InstagramStoriesResponse>>` | GET | `/posts/instagram/stories` | [api/posts/list-instagram-stories](https://www.tryadeli.com/docs/api/posts/list-instagram-stories) |
 | posts | `getFacebookPostStatus(args: { readonly query: JsonQuery<'getFacebookPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPostStatusResponse>>` | GET | `/posts/facebook/status` | [api/posts/get-facebook-video-status](https://www.tryadeli.com/docs/api/posts/get-facebook-video-status) |

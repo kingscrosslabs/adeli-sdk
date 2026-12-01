@@ -189,7 +189,7 @@ export interface paths {
         put?: never;
         /**
          * Publish a post
-         * @description Publish to Instagram, Facebook, TikTok, YouTube, X, Bluesky, or LinkedIn. A LinkedIn post takes at most one of `image`, `images` (2–20 staged images), `video` (one staged MP4), or `document` (one staged PDF with a title), plus optional `mentions`. Instagram requests using only staged upload references are durably accepted with 202 and a status URL; legacy base64 or URL inputs remain synchronous during the compatibility window. Send `multipart/form-data` only for TikTok uploads on this shared endpoint.
+         * @description Publish to Instagram, Facebook, TikTok, YouTube, X, Bluesky, Threads, or LinkedIn. A Threads post takes `text` and up to 20 `media` items (two or more make a carousel), with optional `replyControl`, `topicTag`, and a `thread` of replies; a thread that stops part-way answers 207. A LinkedIn post takes at most one of `image`, `images` (2–20 staged images), `video` (one staged MP4), or `document` (one staged PDF with a title), plus optional `mentions`. Instagram requests using only staged upload references are durably accepted with 202 and a status URL; legacy base64 or URL inputs remain synchronous during the compatibility window. Send `multipart/form-data` only for TikTok uploads on this shared endpoint.
          */
         post: operations["createPost"];
         delete?: never;
@@ -359,6 +359,26 @@ export interface paths {
         post?: never;
         /** Delete a Bluesky post */
         delete: operations["deleteBlueskyPost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/posts/threads/{postId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a Threads post
+         * @description Deletes the post at Threads. `postId` is the post's `providerId`. Threads allows 100 deletes a day per account.
+         */
+        delete: operations["deleteThreadsPost"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1210,7 +1230,7 @@ export interface components {
                 message: string;
                 details?: {
                     /** @enum {string} */
-                    provider?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky";
+                    provider?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads";
                     accountId?: string;
                     profileId?: string;
                     capability?: string;
@@ -1237,7 +1257,7 @@ export interface components {
                         method?: "POST";
                         href?: string | null;
                         /** @enum {string} */
-                        provider?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky";
+                        provider?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads";
                         message?: string;
                     };
                 } & {
@@ -1247,7 +1267,7 @@ export interface components {
         };
         ApiErrorRecord: {
             /** @enum {string} */
-            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
             accountId: string;
             code: string;
             message: string;
@@ -1273,7 +1293,7 @@ export interface components {
             /** Format: uuid */
             profileId: string;
             /** @enum {string} */
-            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
             /** @enum {string} */
             status: "pending_authorization" | "processing" | "pending_page_selection" | "connected" | "failed" | "expired";
             accountId: string | null;
@@ -1300,7 +1320,7 @@ export interface components {
             /** Format: uuid */
             profileId: string;
             /** @enum {string} */
-            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
             providerId: string | null;
             displayName: string | null;
             displayIdentifier: string | null;
@@ -1347,13 +1367,13 @@ export interface components {
                 method: "POST";
                 href: string | null;
                 /** @enum {string} */
-                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
             };
         };
         NormalizedPost: {
             id: string;
             /** @enum {string} */
-            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
             /** Format: uuid */
             accountId: string;
             /** Format: uuid */
@@ -1446,7 +1466,7 @@ export interface components {
                 /** Format: uuid */
                 id: string;
                 /** @enum {string} */
-                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                 /** Format: uuid */
                 accountId: string;
                 /** @enum {string} */
@@ -1472,7 +1492,7 @@ export interface components {
                 /** Format: uuid */
                 profileId: string;
                 /** @enum {string} */
-                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 providerId: string | null;
                 displayName: string | null;
                 displayIdentifier: string | null;
@@ -1519,12 +1539,12 @@ export interface components {
                     method: "POST";
                     href: string | null;
                     /** @enum {string} */
-                    provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                    provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 };
             }[];
             errors: {
                 /** @enum {string} */
-                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId: string;
                 code: string;
                 message: string;
@@ -1537,7 +1557,7 @@ export interface components {
             posts: {
                 id: string;
                 /** @enum {string} */
-                platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+                platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                 /** Format: uuid */
                 accountId: string;
                 /** Format: uuid */
@@ -1570,7 +1590,7 @@ export interface components {
             }[];
             errors: {
                 /** @enum {string} */
-                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId: string;
                 code: string;
                 message: string;
@@ -1620,7 +1640,7 @@ export interface components {
             }[];
             errors: {
                 /** @enum {string} */
-                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId: string;
                 code: string;
                 message: string;
@@ -1676,7 +1696,7 @@ export interface operations {
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             username: string | null;
                         }[];
                         /** Format: uri */
@@ -2106,7 +2126,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                    platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                     /** Format: uri */
                     redirectUrl?: string;
                     /** @enum {string} */
@@ -2130,7 +2150,7 @@ export interface operations {
                         /** Format: uuid */
                         profileId: string;
                         /** @enum {string} */
-                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                         /** @enum {string} */
                         status: "pending_authorization" | "processing" | "pending_page_selection" | "connected" | "failed" | "expired";
                         accountId: string | null;
@@ -2242,7 +2262,7 @@ export interface operations {
                         /** Format: uuid */
                         profileId: string;
                         /** @enum {string} */
-                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                         /** @enum {string} */
                         status: "pending_authorization" | "processing" | "pending_page_selection" | "connected" | "failed" | "expired";
                         accountId: string | null;
@@ -2304,7 +2324,7 @@ export interface operations {
     listAccounts: {
         parameters: {
             query?: {
-                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId?: string;
                 profileId?: string;
             };
@@ -2331,7 +2351,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             providerId: string | null;
                             displayName: string | null;
                             displayIdentifier: string | null;
@@ -2378,12 +2398,12 @@ export interface operations {
                                 method: "POST";
                                 href: string | null;
                                 /** @enum {string} */
-                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             };
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -2409,7 +2429,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             providerId: string | null;
                             displayName: string | null;
                             displayIdentifier: string | null;
@@ -2456,12 +2476,12 @@ export interface operations {
                                 method: "POST";
                                 href: string | null;
                                 /** @enum {string} */
-                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             };
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -2555,7 +2575,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             providerId: string | null;
                             displayName: string | null;
                             displayIdentifier: string | null;
@@ -2602,12 +2622,12 @@ export interface operations {
                                 method: "POST";
                                 href: string | null;
                                 /** @enum {string} */
-                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             };
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -2633,7 +2653,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             providerId: string | null;
                             displayName: string | null;
                             displayIdentifier: string | null;
@@ -2680,12 +2700,12 @@ export interface operations {
                                 method: "POST";
                                 href: string | null;
                                 /** @enum {string} */
-                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                                provider: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             };
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -2778,7 +2798,7 @@ export interface operations {
                         /** Format: uuid */
                         profileId: string;
                         /** @enum {string} */
-                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                         providerId: string | null;
                         displayName: string | null;
                         displayIdentifier: string | null;
@@ -2943,7 +2963,7 @@ export interface operations {
                         /** Format: uuid */
                         profileId: string;
                         /** @enum {string} */
-                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                         providerId: string | null;
                         displayName: string | null;
                         displayIdentifier: string | null;
@@ -3034,14 +3054,14 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "facebook" | "youtube";
+                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "threads";
                             /** @constant */
                             refreshed: true;
                             expiresAt: string | null;
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -3067,14 +3087,14 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "facebook" | "youtube";
+                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "threads";
                             /** @constant */
                             refreshed: true;
                             expiresAt: string | null;
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -3151,7 +3171,7 @@ export interface operations {
     listPosts: {
         parameters: {
             query?: {
-                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId?: string;
                 profileId?: string;
                 /** @description nextCursor from the previous page, toward older posts. Only valid with the same platform, accountId, profileId and limit. */
@@ -3177,7 +3197,7 @@ export interface operations {
                         posts: {
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** Format: uuid */
@@ -3210,7 +3230,7 @@ export interface operations {
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -3233,7 +3253,7 @@ export interface operations {
                         posts: {
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** Format: uuid */
@@ -3266,7 +3286,7 @@ export interface operations {
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -3799,6 +3819,46 @@ export interface operations {
                     }[];
                 } | {
                     /** @constant */
+                    platform: "threads";
+                    /** Format: uuid */
+                    accountId: string;
+                    /** Format: uuid */
+                    profileId?: string;
+                    text: string;
+                    media?: ({
+                        /** @enum {string} */
+                        content_type: "image/jpeg" | "image/png" | "image/webp";
+                        base64: string;
+                        altText?: string;
+                    } | {
+                        /** Format: uri */
+                        url: string;
+                        altText?: string;
+                    } | {
+                        upload_id: string;
+                        altText?: string;
+                    })[];
+                    /** @enum {string} */
+                    replyControl?: "everyone" | "accounts_you_follow" | "mentioned_only" | "parent_post_author_only" | "followers_only";
+                    topicTag?: string;
+                    thread?: {
+                        text: string;
+                        media?: ({
+                            /** @enum {string} */
+                            content_type: "image/jpeg" | "image/png" | "image/webp";
+                            base64: string;
+                            altText?: string;
+                        } | {
+                            /** Format: uri */
+                            url: string;
+                            altText?: string;
+                        } | {
+                            upload_id: string;
+                            altText?: string;
+                        })[];
+                    }[];
+                } | {
+                    /** @constant */
                     platform: "linkedin";
                     /** Format: uuid */
                     accountId: string;
@@ -3882,7 +3942,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+                        platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -3925,7 +3985,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "published" | "partial";
                         /** @enum {string} */
-                        platform: "x" | "bluesky";
+                        platform: "x" | "bluesky" | "threads";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -4040,7 +4100,7 @@ export interface operations {
                         /** @enum {string} */
                         status: "published" | "partial";
                         /** @enum {string} */
-                        platform: "x" | "bluesky";
+                        platform: "x" | "bluesky" | "threads";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -4185,8 +4245,8 @@ export interface operations {
                     /** Format: uuid */
                     profileId: string;
                     /** @enum {string} */
-                    platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
-                    platforms?: ("instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin")[];
+                    platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
+                    platforms?: ("instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin")[];
                     files: {
                         clientId: string;
                         /** @enum {string} */
@@ -4257,7 +4317,7 @@ export interface operations {
                 /** @description Only publications in this status. Scheduled ones are listed soonest first; others newest first. */
                 status?: "scheduled" | "draft" | "queued" | "processing" | "published" | "partial" | "failed" | "canceled";
                 /** @description Only publications with a target on this platform. */
-                platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                 /** @description Only publications with a target on this account. */
                 accountId?: string;
                 profileId?: string;
@@ -4305,7 +4365,7 @@ export interface operations {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                                 /** Format: uuid */
                                 accountId: string;
                                 /** @enum {string} */
@@ -4387,7 +4447,7 @@ export interface operations {
                     })[];
                     platforms: {
                         /** @enum {string} */
-                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** @enum {string} */
@@ -4445,7 +4505,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -4494,7 +4554,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -4543,7 +4603,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -4660,7 +4720,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -4750,7 +4810,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -4843,7 +4903,7 @@ export interface operations {
                     })[];
                     platforms?: {
                         /** @enum {string} */
-                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** @enum {string} */
@@ -4892,7 +4952,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -5000,7 +5060,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -5117,7 +5177,7 @@ export interface operations {
                             /** Format: uuid */
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** @enum {string} */
@@ -5594,6 +5654,104 @@ export interface operations {
             };
         };
     };
+    deleteThreadsPost: {
+        parameters: {
+            query: {
+                accountId: string;
+                profileId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The provider's post id. */
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** Format: uuid */
+                        accountId: string;
+                        providerId: string;
+                        /** @constant */
+                        deleted: true;
+                        /** @constant */
+                        platform: "threads";
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getInstagramPostStatus: {
         parameters: {
             query: {
@@ -5639,7 +5797,7 @@ export interface operations {
                         post: {
                             id: string;
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "linkedin";
+                            platform: "instagram" | "tiktok" | "facebook" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
                             /** Format: uuid */
                             accountId: string;
                             /** Format: uuid */
@@ -6762,7 +6920,7 @@ export interface operations {
     listMessages: {
         parameters: {
             query?: {
-                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                platform?: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                 accountId?: string;
                 profileId?: string;
                 /** @description One conversation's messages: a message's conversationKey. Requires accountId. The response then holds the newest `limit` messages before `cursor`, oldest first, and `nextCursor`. */
@@ -6827,7 +6985,7 @@ export interface operations {
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
@@ -6885,7 +7043,7 @@ export interface operations {
                         }[];
                         errors: {
                             /** @enum {string} */
-                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "linkedin" | "linkedin_ads";
+                            platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             accountId: string;
                             code: string;
                             message: string;
