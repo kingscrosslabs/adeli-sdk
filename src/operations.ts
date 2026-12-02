@@ -22,6 +22,7 @@ export const operations = {
   uploadYouTubeVideo: { operationId: 'uploadYouTubeVideo', method: 'POST', path: '/posts/youtube', retry: 'never', defaultTimeoutMs: 300_000 },
   deleteXPost: { operationId: 'deleteXPost', method: 'DELETE', path: '/posts/x/{postId}', retry: 'never' },
   deleteBlueskyPost: { operationId: 'deleteBlueskyPost', method: 'DELETE', path: '/posts/bluesky/{postId}', retry: 'never' },
+  deleteThreadsPost: { operationId: 'deleteThreadsPost', method: 'DELETE', path: '/posts/threads/{postId}', retry: 'never' },
   getInstagramPostStatus: { operationId: 'getInstagramPostStatus', method: 'GET', path: '/posts/instagram/status', retry: 'safe-read' },
   listInstagramStories: { operationId: 'listInstagramStories', method: 'GET', path: '/posts/instagram/stories', retry: 'safe-read' },
   getFacebookPostStatus: { operationId: 'getFacebookPostStatus', method: 'GET', path: '/posts/facebook/status', retry: 'safe-read' },

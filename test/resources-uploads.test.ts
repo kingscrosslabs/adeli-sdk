@@ -32,7 +32,7 @@ test('invokes every operation through the public resource surface', async () => 
     client.accounts.listAccounts({}), client.accounts.listProfileAccounts({ path: { profileId: id } }), client.accounts.getAccount({ path: { profileId: id, accountId: id } }),
     client.accounts.updateAccount({ path: { profileId: id, accountId: id }, body: { xCapabilities: { analytics: false } } }), client.accounts.disconnectAccount({ path: { profileId: id, accountId: id } }), client.accounts.refreshAccounts({ path: { profileId: id } }),
     client.posts.listPosts({}), client.posts.createMediaUploads({ body: { profileId: id, platform: 'x', files: [{ clientId: '0', purpose: 'post_media', contentType: 'image/jpeg', size: 1 }] } }), client.posts.createPost({ body: { platform: 'x', accountId: id, text: 'hello' } }), client.posts.uploadYouTubeVideo({ body: { accountId: id, profileId: id, video: new Blob(['x'], { type: 'video/mp4' }), title: 'v', privacy_status: 'private', made_for_kids: false } }),
-    client.posts.deleteXPost({ path: { postId: id }, query: { accountId: id } }), client.posts.deleteBlueskyPost({ path: { postId: id }, query: { accountId: id } }),
+    client.posts.deleteXPost({ path: { postId: id }, query: { accountId: id } }), client.posts.deleteBlueskyPost({ path: { postId: id }, query: { accountId: id } }), client.posts.deleteThreadsPost({ path: { postId: '18028' }, query: { accountId: id } }),
     client.posts.getInstagramPostStatus({ query: { jobId: id } }), client.posts.getFacebookPostStatus({ query: { accountId: id, publishId: 'p' } }), client.posts.getTikTokPostStatus({ query: { accountId: id, publishId: 'p' } }), client.posts.getTikTokCreatorInfo({ query: { accountId: id } }), client.posts.getYouTubeVideoStatus({ query: { accountId: id, videoId: 'v' } }),
     client.comments.listComments({ query: { platform: 'youtube', accountId: id } }), client.comments.createComment({ body: { platform: 'youtube', accountId: id, message: 'hi' } }),
     client.comments.updateComment({ path: { commentId: id }, body: { platform: 'youtube', accountId: id, liked: false } }), client.comments.deleteComment({ path: { commentId: id }, query: { platform: 'youtube', accountId: id } }),
@@ -48,7 +48,7 @@ test('invokes every operation through the public resource surface', async () => 
     client.publications.createPublication({ body: { content: 'hi', platforms: [{ platform: 'x', accountId: id }] } }), client.publications.getPublication({ path: { publicationId: id } }), client.publications.retryPublication({ path: { publicationId: id } }),
   ]);
   const apiRequests = requests.filter((request) => new URL(request.url).hostname === 'localhost');
-  expect(new Set(apiRequests.map((request) => `${request.method} ${new URL(request.url).pathname}`)).size).toBe(59);
+  expect(new Set(apiRequests.map((request) => `${request.method} ${new URL(request.url).pathname}`)).size).toBe(60);
   expect(requests.some((request) => new URL(request.url).hostname === 's3.example')).toBe(true);
 });
 

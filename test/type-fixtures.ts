@@ -22,7 +22,8 @@ const tiktokFile: CreatePostWithFiles = { platform: 'tiktok', accountId: id, mus
 const youtubeFile: CreatePostWithFiles = { platform: 'youtube', accountId: id, title: 'Video', privacy_status: 'private', made_for_kids: false, video: new File(['v'], 'v.mp4', { type: 'video/mp4' }) };
 const xFile: CreatePostWithFiles = { platform: 'x', accountId: id, text: 'Bird', media: [file], thread: [{ text: 'More', media: [file] }] };
 const blueskyFile: CreatePostWithFiles = { platform: 'bluesky', accountId: id, text: 'Bird', images: [{ file, altText: 'Bird' }] };
-void instagramFile; void facebookFile; void tiktokFile; void youtubeFile; void xFile; void blueskyFile;
+const threadsFile: CreatePostWithFiles = { platform: 'threads', accountId: id, text: 'Bird', media: [{ file, altText: 'Bird' }], topicTag: 'Birds' };
+void instagramFile; void facebookFile; void tiktokFile; void youtubeFile; void xFile; void blueskyFile; void threadsFile;
 
 const adAccount: CreateAdAccountBody = { businessId: 'business', name: 'account', timezone: 'UTC' };
 const nullableProfile: Profile = { id, name: 'profile', externalId: null, metadata: null, isDefault: false, createdAt: '', updatedAt: '' };

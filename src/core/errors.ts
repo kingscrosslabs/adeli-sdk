@@ -3,7 +3,7 @@ import type { components } from '../generated/api.js';
 export type AdeliErrorCode = string;
 export type PermissionRequiredDetails = NonNullable<components['schemas']['PermissionRequiredError']['error']['details']>;
 
-const permissionProviders = new Set(['instagram', 'tiktok', 'facebook', 'whatsapp', 'youtube', 'x', 'bluesky']);
+const permissionProviders = new Set(['instagram', 'tiktok', 'facebook', 'whatsapp', 'youtube', 'x', 'bluesky', 'threads']);
 const permissionLists = ['requiredPermissions', 'missingPermissions', 'requiredResources', 'missingResources'] as const;
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
