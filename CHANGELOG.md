@@ -1,5 +1,12 @@
 # @adeli/sdk
 
+## 0.11.0
+
+### Minor Changes
+
+- d118370: Plans: `usage.getUsage()` now reports the workspace's sends against its plan (Free, Starter or Business). **`resetsAt` is now `string | null`.** On Free, `period` is `'free'` and counts a lifetime allowance of 10 posts, 100 comments and 100 messages that never resets, so `resetsAt` is null; on Starter, `period` is the UTC month and `resetsAt` is the 1st of the next month. Code that parses `resetsAt` as a date must check for null first. Analytics operations can now return `402 plan_required` on Free, and the `402` descriptions on connect and send operations name the plan limit that refused them; these surface as the usual API errors with `error.code`.
+- 9e6fb34: Threads: `threads` joins the platform enums. `posts.createPost({ body: { platform: 'threads', accountId, text, media?, replyControl?, topicTag?, thread? } })` publishes a Threads post, a carousel of 2 to 20 images or videos, or a thread, with `File` or `Blob` media staged automatically; a thread that stops part-way resolves with `status: 'partial'`. New `posts.deleteThreadsPost({ path: { postId }, query: { accountId, profileId? } })` deletes one. `refreshAccounts` can now return Threads accounts, and a `PermissionRequiredError` can name `threads`. Threads is offered on beta until Meta approves Adeli's Threads access; see the availability guide.
+
 ## 0.10.0
 
 ### Minor Changes
