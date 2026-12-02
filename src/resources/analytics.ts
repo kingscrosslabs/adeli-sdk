@@ -13,6 +13,8 @@ export type YouTubeChannelInsightsQuery = JsonQuery<'getYouTubeChannelInsights'>
 export type YouTubeVideoInsightsQuery = JsonQuery<'getYouTubeVideoInsights'>;
 export type LinkedInAccountInsightsQuery = JsonQuery<'getLinkedInAccountInsights'>;
 export type LinkedInPostInsightsQuery = JsonQuery<'getLinkedInPostInsights'>;
+export type ThreadsAccountInsightsQuery = JsonQuery<'getThreadsAccountInsights'>;
+export type ThreadsPostInsightsQuery = JsonQuery<'getThreadsPostInsights'>;
 export type InstagramAccountInsightsResponse = SuccessBody<'getInstagramAccountInsights'>;
 export type InstagramPostInsightsResponse = SuccessBody<'getInstagramPostInsights'>;
 /** One post's insights: metrics by media type, warnings for null metrics, and when Adeli read them. */
@@ -25,6 +27,8 @@ export type YouTubeChannelInsightsResponse = SuccessBody<'getYouTubeChannelInsig
 export type YouTubeVideoInsightsResponse = SuccessBody<'getYouTubeVideoInsights'>;
 export type LinkedInAccountInsightsResponse = SuccessBody<'getLinkedInAccountInsights'>;
 export type LinkedInPostInsightsResponse = SuccessBody<'getLinkedInPostInsights'>;
+export type ThreadsAccountInsightsResponse = SuccessBody<'getThreadsAccountInsights'>;
+export type ThreadsPostInsightsResponse = SuccessBody<'getThreadsPostInsights'>;
 
 export class AnalyticsResource {
   constructor(private readonly transport: Transport) {}
@@ -45,4 +49,8 @@ export class AnalyticsResource {
   getLinkedInAccountInsights(args: { readonly query: LinkedInAccountInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<LinkedInAccountInsightsResponse>> { return this.transport.request({ operation: operations.getLinkedInAccountInsights, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
   /** Lifetime counters for up to five LinkedIn posts; a personal profile's posts must have been published through Adeli. */
   getLinkedInPostInsights(args: { readonly query: LinkedInPostInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<LinkedInPostInsightsResponse>> { return this.transport.request({ operation: operations.getLinkedInPostInsights, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** A Threads account's followers, and its profile views and engagement for up to 90 days (default the last 30), read live from Threads. */
+  getThreadsAccountInsights(args: { readonly query: ThreadsAccountInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<ThreadsAccountInsightsResponse>> { return this.transport.request({ operation: operations.getThreadsAccountInsights, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Lifetime views, likes, replies, reposts, quotes and shares for up to 25 Threads posts, or the account's 25 newest. */
+  getThreadsPostInsights(args: { readonly query: ThreadsPostInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<ThreadsPostInsightsResponse>> { return this.transport.request({ operation: operations.getThreadsPostInsights, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
 }

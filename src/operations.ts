@@ -55,6 +55,8 @@ export const operations = {
   getYouTubeVideoInsights: { operationId: 'getYouTubeVideoInsights', method: 'GET', path: '/analytics/youtube/video-insights', retry: 'safe-read' },
   getLinkedInAccountInsights: { operationId: 'getLinkedInAccountInsights', method: 'GET', path: '/analytics/linkedin/account-insights', retry: 'safe-read' },
   getLinkedInPostInsights: { operationId: 'getLinkedInPostInsights', method: 'GET', path: '/analytics/linkedin/post-insights', retry: 'safe-read' },
+  getThreadsAccountInsights: { operationId: 'getThreadsAccountInsights', method: 'GET', path: '/analytics/threads/account-insights', retry: 'safe-read' },
+  getThreadsPostInsights: { operationId: 'getThreadsPostInsights', method: 'GET', path: '/analytics/threads/post-insights', retry: 'safe-read' },
   listAdBusinesses: { operationId: 'listAdBusinesses', method: 'GET', path: '/ads/businesses', retry: 'safe-read' },
   listAdAccounts: { operationId: 'listAdAccounts', method: 'GET', path: '/ads/accounts', retry: 'safe-read' },
   createAdAccount: { operationId: 'createAdAccount', method: 'POST', path: '/ads/accounts', retry: 'never' },

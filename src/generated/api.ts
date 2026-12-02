@@ -855,6 +855,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analytics/threads/account-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Threads account insights
+         * @description Followers now, plus profile views (a daily series and a total), likes, replies, reposts, quotes and link clicks for a window of up to 90 days (default the last 30, through today). Read live from Threads. Threads has no reach metric, and serves these insights from 2024-04-13. Needs `threads_manage_insights`; without it the response is 403 permission_required.
+         */
+        get: operations["getThreadsAccountInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/threads/post-insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Threads post insights
+         * @description Lifetime views, likes, replies, reposts, quotes and shares for up to 25 Threads posts by `postIds` (each post's `providerId`), or the account's 25 newest. Read live from Threads, one call per post. Meta marks views and shares as in development, so either may be null with a warning. Requested ids that are not this account's posts are listed in `notFound`.
+         */
+        get: operations["getThreadsPostInsights"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ads/businesses": {
         parameters: {
             query?: never;
@@ -9305,6 +9345,258 @@ export interface operations {
             };
             /** @description The platform is temporarily unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getThreadsAccountInsights: {
+        parameters: {
+            query: {
+                accountId: string;
+                profileId?: string;
+                startDate?: string;
+                endDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "threads";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @description Followers now; Threads does not report a history. */
+                        followers: number | null;
+                        startDate: string;
+                        endDate: string;
+                        totals: {
+                            /** @description Profile views in the window. */
+                            views: number | null;
+                            likes: number | null;
+                            replies: number | null;
+                            reposts: number | null;
+                            quotes: number | null;
+                            /** @description Clicks on links in the account's posts, summed across links. */
+                            clicks: number | null;
+                        };
+                        /** @description Profile views per day. */
+                        daily: {
+                            date: string;
+                            views: number | null;
+                        }[];
+                        /** @description Metrics Threads did not return; their figures are null. */
+                        warnings: string[];
+                        /** Format: date-time */
+                        fetchedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getThreadsPostInsights: {
+        parameters: {
+            query: {
+                accountId: string;
+                profileId?: string;
+                postIds?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "threads";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        posts: {
+                            /** @description The Threads media id, the post's providerId. */
+                            postId: string;
+                            mediaType: string | null;
+                            text: string | null;
+                            publishedAt: string | null;
+                            permalink: string | null;
+                            /** @description Lifetime totals. Meta marks views and shares as in development; a figure Threads leaves out is null. */
+                            metrics: {
+                                views: number | null;
+                                likes: number | null;
+                                replies: number | null;
+                                reposts: number | null;
+                                quotes: number | null;
+                                shares: number | null;
+                            };
+                            warnings: string[];
+                        }[];
+                        /** @description Requested ids that are not this account's posts. */
+                        notFound: string[];
+                        /** Format: date-time */
+                        fetchedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
                 headers: {
                     [name: string]: unknown;
                 };
