@@ -137,7 +137,7 @@ function wireResponse(operationId: string, _status?: string): unknown {
     case 'listWebhooks': return { webhooks: [webhook] };
     case 'createWebhook': return { webhook, secret: 'whsec_created' };
     case 'testWebhook': return { eventId: 'evt_test_1', delivered: true, statusCode: 204, error: null };
-    case 'getUsage': return { period: '2025-01', resetsAt: '2025-02-01T00:00:00.000Z', enforced: true, posts: { used: 3, limit: 1000 }, messages: { used: 0, limit: 10000 }, comments: { used: 0, limit: null } };
+    case 'getUsage': return { period: 'free', resetsAt: null, enforced: true, posts: { used: 3, limit: 10 }, messages: { used: 0, limit: 100 }, comments: { used: 0, limit: 100 } };
     case 'getXUsage': return { from: '2025-01-01T00:00:00.000Z', to: '2025-02-01T00:00:00.000Z', ratesAsOf: '2025-01-01', totalCostMicros: 0, operations: [{ operation: 'list_posts', resourceType: 'post', resourceCount: 1, costMicros: 0 }] };
     default: throw new Error(`fixture missing for ${operationId}`);
   }

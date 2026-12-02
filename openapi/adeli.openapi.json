@@ -4,7 +4,7 @@
     "title": "Adeli API",
     "version": "1.0.0",
     "summary": "One REST API to publish, comment, message, and read analytics on Instagram, Facebook, TikTok, YouTube, X, Bluesky, Threads, and LinkedIn.",
-    "description": "Adeli maintains the developer app on every network, completes each platform's review, and manages OAuth and token refresh, so you hold one API key. Your first 3 connected accounts are free. Guides and examples: https://www.tryadeli.com/docs",
+    "description": "Adeli maintains the developer app on every network, completes each platform's review, and manages OAuth and token refresh, so you hold one API key. Your first 2 profiles are free, with up to 2 connected accounts each. Guides and examples: https://www.tryadeli.com/docs",
     "contact": {
       "name": "Adeli",
       "url": "https://www.tryadeli.com",
@@ -1238,7 +1238,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -4490,7 +4490,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -7961,7 +7961,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -9089,7 +9089,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10653,7 +10653,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -10934,7 +10934,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -11357,7 +11357,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -11524,7 +11524,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -13853,7 +13853,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -15226,7 +15226,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -15540,7 +15540,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -16754,6 +16754,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -17217,6 +17227,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -17514,6 +17534,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -17741,6 +17771,16 @@
           },
           "401": {
             "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -18155,6 +18195,16 @@
           },
           "401": {
             "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -18595,6 +18645,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -18996,6 +19056,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -19239,6 +19309,16 @@
           },
           "401": {
             "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -19495,6 +19575,16 @@
               }
             }
           },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
           "403": {
             "description": "The connection lacks a permission or provider-confirmed resource",
             "content": {
@@ -19729,6 +19819,16 @@
           },
           "401": {
             "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -29631,8 +29731,8 @@
     "/api/v1/usage": {
       "get": {
         "operationId": "getUsage",
-        "summary": "This month's posts, messages and comments",
-        "description": "The workspace's sends this UTC month, across all its profiles, against the free tier's allowance: 1,000 posts, 10,000 messages and 10,000 comments per workspace. `limit` is null when the workspace has billing and is never limited. Past the limit, sends answer `402 usage_limit_reached` until `resetsAt` or until a card is added.",
+        "summary": "Posts, messages and comments sent against the plan",
+        "description": "The workspace's sends across all its profiles, against its plan's limits. On Free, `period` is `free` and counts a lifetime allowance of 10 posts, 100 comments and 100 messages, so `resetsAt` is null. On Starter, `period` is the UTC month (`YYYY-MM`) and each limit is 10,000, resetting at `resetsAt`. `limit` is null where the plan never refuses, as on Business. Past a limit, sends answer `402 usage_limit_reached`.",
         "tags": [
           "Usage"
         ],
@@ -29648,9 +29748,16 @@
                       "type": "string"
                     },
                     "resetsAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "enforced": {
                       "type": "boolean"
@@ -29870,7 +29977,7 @@
             }
           },
           "402": {
-            "description": "Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`)",
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
             "content": {
               "application/json": {
                 "schema": {
