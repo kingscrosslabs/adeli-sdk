@@ -1180,8 +1180,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * This month's posts, messages and comments
-         * @description The workspace's sends this UTC month, across all its profiles, against the free tier's allowance: 1,000 posts, 10,000 messages and 10,000 comments per workspace. `limit` is null when the workspace has billing and is never limited. Past the limit, sends answer `402 usage_limit_reached` until `resetsAt` or until a card is added.
+         * Posts, messages and comments sent against the plan
+         * @description The workspace's sends across all its profiles, against its plan's limits. On Free, `period` is `free` and counts a lifetime allowance of 10 posts, 100 comments and 100 messages, so `resetsAt` is null. On Starter, `period` is the UTC month (`YYYY-MM`) and each limit is 10,000, resetting at `resetsAt`. `limit` is null where the plan never refuses, as on Business. Past a limit, sends answer `402 usage_limit_reached`.
          */
         get: operations["getUsage"];
         put?: never;
@@ -2189,7 +2189,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -3315,7 +3315,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -4149,7 +4149,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -4638,7 +4638,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -5095,7 +5095,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -5212,7 +5212,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -5375,7 +5375,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -5491,7 +5491,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -6624,7 +6624,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -7227,7 +7227,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -7368,7 +7368,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;
@@ -8023,6 +8023,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -8168,6 +8177,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -8283,6 +8301,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -8389,6 +8416,15 @@ export interface operations {
             };
             /** @description Missing or invalid API key */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8530,6 +8566,15 @@ export interface operations {
             };
             /** @description Missing or invalid API key */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8682,6 +8727,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -8822,6 +8876,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -8928,6 +8991,15 @@ export interface operations {
             };
             /** @description Missing or invalid API key */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9048,6 +9120,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
             /** @description The connection lacks a permission or provider-confirmed resource */
             403: {
                 headers: {
@@ -9161,6 +9242,15 @@ export interface operations {
             };
             /** @description Missing or invalid API key */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12601,8 +12691,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         period: string;
-                        /** Format: date-time */
-                        resetsAt: string;
+                        resetsAt: string | null;
                         enforced: boolean;
                         posts: {
                             used: number;
@@ -12697,7 +12786,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description Billing is required: a card is needed to connect more accounts or use X (`billing_required`, `x_billing_required`), or the workspace has used its free monthly allowance (`usage_limit_reached`) */
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
             402: {
                 headers: {
                     [name: string]: unknown;

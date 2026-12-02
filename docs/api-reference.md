@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `742f9328236f6fbe3fa46f204c391e0656de331dd56a066651a7c66c74ab1afb`
+- Candidate OpenAPI SHA-256: `91ed7e1c38b2ddaa63cf8e418cdef41cd947a4331318bbc2e5dc89c07f8f8b83`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
