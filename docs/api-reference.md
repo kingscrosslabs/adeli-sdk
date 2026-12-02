@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `91ed7e1c38b2ddaa63cf8e418cdef41cd947a4331318bbc2e5dc89c07f8f8b83`
+- Candidate OpenAPI SHA-256: `176568d136ac741162c220b7ed41e04d836e534b4be9e1be0683e8b091389ca9`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -63,6 +63,8 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | analytics | `getYouTubeVideoInsights(args: { readonly query: YouTubeVideoInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<YouTubeVideoInsightsResponse>>` | GET | `/analytics/youtube/video-insights` | [api/analytics/youtube-video-insights](https://www.tryadeli.com/docs/api/analytics/youtube-video-insights) |
 | analytics | `getLinkedInAccountInsights(args: { readonly query: LinkedInAccountInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<LinkedInAccountInsightsResponse>>` | GET | `/analytics/linkedin/account-insights` | [api/analytics/linkedin-account-insights](https://www.tryadeli.com/docs/api/analytics/linkedin-account-insights) |
 | analytics | `getLinkedInPostInsights(args: { readonly query: LinkedInPostInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<LinkedInPostInsightsResponse>>` | GET | `/analytics/linkedin/post-insights` | [api/analytics/linkedin-post-insights](https://www.tryadeli.com/docs/api/analytics/linkedin-post-insights) |
+| analytics | `getThreadsAccountInsights(args: { readonly query: ThreadsAccountInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<ThreadsAccountInsightsResponse>>` | GET | `/analytics/threads/account-insights` | [api/analytics/threads-account-insights](https://www.tryadeli.com/docs/api/analytics/threads-account-insights) |
+| analytics | `getThreadsPostInsights(args: { readonly query: ThreadsPostInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<ThreadsPostInsightsResponse>>` | GET | `/analytics/threads/post-insights` | [api/analytics/threads-post-insights](https://www.tryadeli.com/docs/api/analytics/threads-post-insights) |
 | ads | `listAdBusinesses(args: { readonly query?: AdBusinessesQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<ListAdBusinessesResponse>>` | GET | `/ads/businesses` | [api/ads/list-businesses](https://www.tryadeli.com/docs/api/ads/list-businesses) |
 | ads | `listAdAccounts(args: { readonly query?: AdAccountsQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<ListAdAccountsResponse>>` | GET | `/ads/accounts` | [api/ads/list-ad-accounts](https://www.tryadeli.com/docs/api/ads/list-ad-accounts) |
 | ads | `createAdAccount(args: { readonly query?: CreateAdAccountQuery; readonly body: CreateAdAccountBody }, options: IdempotentOptions): Promise<ApiResponse<CreateAdAccountResponse>>` | POST | `/ads/accounts` | [api/ads/create-ad-account](https://www.tryadeli.com/docs/api/ads/create-ad-account) |

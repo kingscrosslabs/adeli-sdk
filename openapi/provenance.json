@@ -1,8 +1,8 @@
 {
   "source": "adeli-core-working-tree",
   "specUrl": "candidate file",
-  "retrievedAt": "2026-12-02T02:28:31.345Z",
-  "sha256": "91ed7e1c38b2ddaa63cf8e418cdef41cd947a4331318bbc2e5dc89c07f8f8b83",
+  "retrievedAt": "2026-12-02T16:02:26.091Z",
+  "sha256": "176568d136ac741162c220b7ed41e04d836e534b4be9e1be0683e8b091389ca9",
   "upstreamCommit": null,
   "status": "candidate-unreleased"
 }
