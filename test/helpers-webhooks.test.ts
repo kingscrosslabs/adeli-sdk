@@ -63,7 +63,7 @@ describe('parseWebhookEvent', () => {
   it('types comment.created and message.postback events', () => {
     const comment = parseWebhookEvent(JSON.stringify({ ...envelope, type: 'comment.created', data: commentData }));
     expect(comment).toEqual({ ...envelope, test: false, type: 'comment.created', data: commentData });
-    if (comment.type !== 'comment.created') throw new Error('expected comment.created');
+    if (comment.type !== 'comment.created' || comment.platform !== 'instagram') throw new Error('expected an Instagram comment.created');
     expect(comment.data.from.id).toBe('igsid-1');
     const postback = parseWebhookEvent(new TextEncoder().encode(JSON.stringify({ ...envelope, type: 'message.postback', data: postbackData })));
     expect(postback).toEqual({ ...envelope, test: false, type: 'message.postback', data: postbackData });
@@ -85,7 +85,7 @@ describe('parseWebhookEvent', () => {
     ['facebook', 'facebook:2468000000000001', 'm_def'],
     ['whatsapp', 'whatsapp:15555550123', 'wamid.HBgL'],
   ] as const)('types a %s message.created', (platform, key, messageId) => {
-    const data = { messageId, conversationKey: key, from: { id: key.split(':')[1], username: null }, text: 'Hi', attachments: [], replyTo: null, story: null, isEcho: false };
+    const data = { messageId, conversationKey: key, from: { id: key.split(':')[1], username: null, name: 'Maya', avatarUrl: null }, text: 'Hi', attachments: [], replyTo: null, story: null, isEcho: false };
     const event = parseWebhookEvent(JSON.stringify({ ...envelope, platform, type: 'message.created', data }));
     expect(event).toEqual({ ...envelope, test: false, platform, type: 'message.created', data });
     if (event.type !== 'message.created') throw new Error('expected message.created');
@@ -93,12 +93,64 @@ describe('parseWebhookEvent', () => {
   });
 
   it('types message.created attachments, a null text, and a reply', () => {
-    const data = { messageId: 'm_2', conversationKey: 'instagram:1', from: { id: '1', username: null }, text: null, attachments: [{ type: 'image', url: 'https://cdn.example/a.jpg' }, { type: 'video', url: null }, { type: 'audio', url: null }, { type: 'file', url: 'https://cdn.example/b.pdf' }], replyTo: { messageId: 'm_1' }, story: null, isEcho: false };
+    const attachments = (['image', 'video', 'audio', 'file', 'sticker', 'share', 'reel', 'post'] as const).map((type, index) => ({ type, url: index % 2 ? null : `https://cdn.example/${index}`, title: type === 'reel' ? 'Sunset' : null, mediaId: index % 2 ? `media-${index}` : null }));
+    const data = { messageId: 'm_2', conversationKey: 'instagram:1', from: { id: '1', username: 'maya.makes', name: 'Maya', avatarUrl: 'https://cdn.example/avatar.jpg' }, text: null, attachments, replyTo: { messageId: 'm_1' }, story: null, isEcho: false };
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toEqual({ ...envelope, test: false, type: 'message.created', data });
   });
 
+  it('reads an attachment type it does not know as file', () => {
+    const data = { messageId: 'm_4', conversationKey: 'instagram:1', from: { id: '1', username: null, name: null, avatarUrl: null }, text: null, attachments: [{ type: 'hologram', url: 'https://cdn.example/h', title: null, mediaId: 'h-1' }], replyTo: null, story: null, isEcho: false };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toMatchObject({ data: { attachments: [{ type: 'file', url: 'https://cdn.example/h', title: null, mediaId: 'h-1' }] } });
+  });
+
+  it('reads the sender and attachment fields an older server omits as null', () => {
+    const data = { messageId: 'm_5', conversationKey: 'whatsapp:1555', from: { id: '1555', username: null }, text: null, attachments: [{ type: 'image', url: null }], replyTo: null, story: null, isEcho: false };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'whatsapp', type: 'message.created', data }))).toMatchObject({
+      data: { from: { id: '1555', username: null, name: null, avatarUrl: null }, attachments: [{ type: 'image', url: null, title: null, mediaId: null }] },
+    });
+  });
+
+  it('types message.echo with its source', () => {
+    const data = { messageId: 'm_6', conversationKey: 'facebook:2468', from: { id: 'page-1', username: null, name: 'Acme', avatarUrl: null }, text: 'Thanks!', attachments: [], replyTo: null, story: null, isEcho: true, source: 'native_app' };
+    const event = parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'message.echo', data }));
+    expect(event).toEqual({ ...envelope, test: false, platform: 'facebook', type: 'message.echo', data });
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.echo', data: { ...data, source: 'elsewhere' } }))).toThrow(MalformedResponseError);
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.echo', data: { ...data, isEcho: false } }))).toThrow(MalformedResponseError);
+  });
+
+  it('types message.status, with a WhatsApp failure reason', () => {
+    const read = { messageId: 'm_7', conversationKey: 'instagram:1', status: 'read', at: '2026-12-07T10:00:00.000Z', error: null };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.status', data: read }))).toEqual({ ...envelope, test: false, type: 'message.status', data: read });
+    const failed = { messageId: 'wamid.1', conversationKey: 'whatsapp:1555', status: 'failed', at: '2026-12-07T10:00:00.000Z', error: { code: 131047, title: 'Re-engagement message', message: 'More than 24 hours have passed' } };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'whatsapp', type: 'message.status', data: failed }))).toEqual({ ...envelope, test: false, platform: 'whatsapp', type: 'message.status', data: failed });
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.status', data: { ...read, status: 'lost' } }))).toThrow(MalformedResponseError);
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.status', data: { ...read, error: { code: '131047' } } }))).toThrow(MalformedResponseError);
+  });
+
+  it('types message.deleted and message.reaction', () => {
+    const deleted = { messageId: 'm_8', conversationKey: 'instagram:1' };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.deleted', data: deleted }))).toEqual({ ...envelope, test: false, type: 'message.deleted', data: deleted });
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'whatsapp', type: 'message.deleted', data: deleted }))).toMatchObject({ type: 'unknown', eventType: 'message.deleted' });
+    const reaction = { messageId: 'm_8', conversationKey: 'whatsapp:1555', reaction: '❤️', action: 'react', from: { id: '1555' } };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'whatsapp', type: 'message.reaction', data: reaction }))).toEqual({ ...envelope, test: false, platform: 'whatsapp', type: 'message.reaction', data: reaction });
+    const removed = { ...reaction, reaction: null, action: 'unreact' };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.reaction', data: removed }))).toMatchObject({ data: { reaction: null, action: 'unreact' } });
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.reaction', data: { ...reaction, action: 'love' } }))).toThrow(MalformedResponseError);
+  });
+
+  it('types a Facebook comment.created and message.postback', () => {
+    const data = { commentId: '123_456', mediaId: '123_789', parentId: null, text: 'Price?', from: { id: 'psid-1', username: null, name: 'Sam' }, isSelf: false };
+    const comment = parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'comment.created', data }));
+    expect(comment).toEqual({ ...envelope, test: false, platform: 'facebook', type: 'comment.created', data });
+    if (comment.type !== 'comment.created' || comment.platform !== 'facebook') throw new Error('expected a Facebook comment.created');
+    expect(comment.data.from?.name).toBe('Sam');
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'comment.created', data: { ...data, from: null } }))).toMatchObject({ data: { from: null } });
+    const postback = parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'message.postback', data: postbackData }));
+    expect(postback).toEqual({ ...envelope, test: false, platform: 'facebook', type: 'message.postback', data: postbackData });
+  });
+
   it('types an Instagram story reply and mention, and reads a missing story as null', () => {
-    const base = { messageId: 'm_3', conversationKey: 'instagram:1', from: { id: '1', username: null }, text: 'So good', attachments: [], replyTo: null, isEcho: false };
+    const base = { messageId: 'm_3', conversationKey: 'instagram:1', from: { id: '1', username: null, name: null, avatarUrl: null }, text: 'So good', attachments: [], replyTo: null, isEcho: false };
     const reply = { ...base, story: { type: 'reply', id: '17900000000000077', url: 'https://cdn.example/s.mp4' } };
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data: reply }))).toEqual({ ...envelope, test: false, type: 'message.created', data: reply });
     const mention = { ...base, text: null, attachments: [{ type: 'file', url: 'https://cdn.example/m.jpg' }], story: { type: 'mention', id: null, url: 'https://cdn.example/m.jpg' } };
@@ -109,7 +161,7 @@ describe('parseWebhookEvent', () => {
   it.each([
     ['a story with an unknown type', { story: { type: 'highlight', id: null, url: null } }],
     ['a non-object story', { story: 'reply' }],
-    ['an unknown attachment type', { attachments: [{ type: 'sticker', url: null }] }],
+    ['an attachment without a type', { attachments: [{ url: null }] }],
     ['a non-array attachments', { attachments: null }],
     ['a missing conversationKey', { conversationKey: undefined }],
     ['a null sender id', { from: { id: null, username: null } }],
@@ -128,7 +180,7 @@ describe('parseWebhookEvent', () => {
 
   it('parses an unrecognised type or platform as unknown instead of throwing', () => {
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.received', data: { anything: true } }))).toEqual({ ...envelope, test: false, type: 'unknown', eventType: 'message.received', data: { anything: true } });
-    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'comment.created', data: {} }))).toMatchObject({ type: 'unknown', eventType: 'comment.created', platform: 'facebook' });
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'youtube', type: 'comment.created', data: {} }))).toMatchObject({ type: 'unknown', eventType: 'comment.created', platform: 'youtube' });
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'tiktok', type: 'message.created', data: {} }))).toMatchObject({ type: 'unknown', eventType: 'message.created', platform: 'tiktok' });
   });
 

@@ -36,8 +36,32 @@ if (event.type === 'message.created') {
   const platform: 'instagram' | 'facebook' | 'whatsapp' = event.platform;
   const text: string | null = event.data.text;
   const key: string = event.data.conversationKey;
-  const kinds: ('image' | 'video' | 'audio' | 'file')[] = event.data.attachments.map(attachment => attachment.type);
-  void created; void platform; void text; void key; void kinds;
+  const kinds: ('image' | 'video' | 'audio' | 'file' | 'sticker' | 'share' | 'reel' | 'post')[] = event.data.attachments.map(attachment => attachment.type);
+  const mediaIds: (string | null)[] = event.data.attachments.map(attachment => attachment.mediaId);
+  const sender: string | null = event.data.from.name ?? event.data.from.avatarUrl;
+  void created; void platform; void text; void key; void kinds; void mediaIds; void sender;
+}
+if (event.type === 'message.echo') {
+  const source: 'api' | 'native_app' = event.data.source;
+  const echo: true = event.data.isEcho;
+  void source; void echo;
+}
+if (event.type === 'message.status') {
+  const status: 'sent' | 'delivered' | 'read' | 'failed' = event.data.status;
+  const code: number | null | undefined = event.data.error?.code;
+  void status; void code;
+}
+if (event.type === 'message.reaction') {
+  const action: 'react' | 'unreact' = event.data.action;
+  void action;
+}
+if (event.type === 'comment.created' && event.platform === 'facebook') {
+  const name: string | null | undefined = event.data.from?.name;
+  void name;
+}
+if (event.type === 'message.postback') {
+  const postbackPlatform: 'instagram' | 'facebook' = event.platform;
+  void postbackPlatform;
 }
 const webhookPlatforms: WebhookPlatform[] = ['instagram', 'tiktok', 'facebook', 'whatsapp'];
 void webhookPlatforms;

@@ -1,7 +1,7 @@
 import type { Account, ApiResponse, InstagramStory, Profile, StartConnectionBody } from '../src/index.js';
 import type { CreatePostBody, CreatePostWithFiles, TikTokMultipartBody } from '../src/resources/posts.js';
 import type { CreateAdAccountBody } from '../src/resources/ads.js';
-import type { ListMessagesQuery, SendInstagramMessageBody, SendMessageBody } from '../src/resources/messages.js';
+import type { ConversationAction, ListMessagesQuery, Message, MessageAttachmentKind, MessageStatus, SendInstagramMessageBody, SendMessageBody } from '../src/resources/messages.js';
 import { Adeli } from '../src/index.js';
 
 const id = '00000000-0000-0000-0000-000000000001';
@@ -70,6 +70,25 @@ const invalidPostback: SendInstagramMessageBody = { accountId: id, recipient: { 
 void invalidInstagramRecipient;
 void invalidPostback;
 
+const instagramAttachment: SendMessageBody = { platform: 'instagram', accountId: id, recipient: 'igsid', attachment: { type: 'image', uploadId: 'upload-1' }, replyTo: { messageId: 'mid-1' } };
+const instagramDirectAttachment: SendInstagramMessageBody = { accountId: id, recipient: { id: 'igsid' }, attachment: { type: 'video', url: 'https://cdn.example/v.mp4' } };
+const facebookPrivateReply: SendMessageBody = { platform: 'facebook', accountId: id, recipient: { commentId: '123_456' }, text: 'Sent you the details', buttons: [{ type: 'url', title: 'Shop', url: 'https://shop.example/' }] };
+const facebookById: SendMessageBody = { platform: 'facebook', accountId: id, recipient: { id: 'psid' }, attachment: { type: 'file', url: 'https://cdn.example/a.pdf' } };
+const whatsappMedia: SendMessageBody = { platform: 'whatsapp', accountId: id, recipient: '15555550123', attachment: { type: 'image', uploadId: 'upload-2' }, caption: 'Your receipt' };
+void instagramAttachment; void instagramDirectAttachment; void facebookPrivateReply; void facebookById; void whatsappMedia;
+// @ts-expect-error an attachment is an uploadId or a url, not both missing.
+const invalidAttachment: SendMessageBody = { platform: 'instagram', accountId: id, recipient: 'igsid', attachment: { type: 'image' } };
+// @ts-expect-error a Facebook button is postback or url.
+const invalidButton: SendMessageBody = { platform: 'facebook', accountId: id, recipient: 'psid', text: 'hi', buttons: [{ type: 'call', title: 'Call' }] };
+void invalidAttachment; void invalidButton;
+const statuses: MessageStatus[] = ['pending', 'sent', 'delivered', 'read', 'failed', 'received'];
+const kinds: MessageAttachmentKind[] = ['image', 'video', 'audio', 'file', 'sticker', 'share', 'reel', 'post'];
+const messageTypes: Message['type'][] = ['text', 'template', 'unsupported', 'media'];
+const actions: ConversationAction[] = ['typing_on', 'typing_off', 'mark_seen'];
+// @ts-expect-error message status is an enum, not any string.
+const invalidStatus: MessageStatus = 'queued';
+void statuses; void kinds; void messageTypes; void actions; void invalidStatus;
+
 // @ts-expect-error platform discriminant rejects an Instagram body labelled as YouTube.
 const invalidPlatform: CreatePostBody = { platform: 'youtube', accountId: id, image };
 // @ts-expect-error YouTube requires privacy_status, made_for_kids, and video.
@@ -95,6 +114,22 @@ async function knownResponseFields(client: Adeli): Promise<void> {
 
 async function requiredArguments(client: Adeli): Promise<void> {
   await client.comments.listComments({ query: { platform: 'youtube', accountId: id } });
+  const sent = await client.messages.sendMessage({ body: { platform: 'instagram', accountId: id, recipient: 'igsid', text: 'hi' } }, { idempotencyKey: 'send-1' });
+  const sentStatus: MessageStatus = sent.data.status;
+  void sentStatus;
+  await client.messages.sendInstagramMessage({ body: { accountId: id, recipient: { id: 'igsid' }, text: 'hi' } }, { idempotencyKey: 'send-2' });
+  const media = await client.messages.getMessageMedia({ path: { messageId: id }, query: { accountId: id } });
+  const mediaIds: (string | null)[] = media.data.attachments.map((attachment) => attachment.mediaId);
+  void mediaIds;
+  await client.messages.reactToMessage({ path: { messageId: 'mid-1' }, body: { accountId: id, reaction: '❤️' } });
+  await client.messages.removeMessageReaction({ path: { messageId: 'mid-1' }, query: { accountId: id } });
+  await client.messages.sendConversationAction({ path: { conversationKey: 'instagram:1' }, body: { accountId: id, action: 'typing_on' } });
+  const user = await client.messages.getMessagingUser({ path: { userId: 'psid' }, query: { accountId: id } });
+  const avatar: string | null = user.data.user.avatarUrl;
+  void avatar;
+  // @ts-expect-error getMessagingUser needs the account.
+  await client.messages.getMessagingUser({ path: { userId: 'psid' } });
+  await client.posts.createMediaUploads({ body: { profileId: id, platform: 'whatsapp', files: [{ clientId: 'photo', purpose: 'message_media', contentType: 'image/jpeg', size: 10 }] } });
   await client.posts.createMediaUploads({ body: { profileId: id, platform: 'youtube', files: [{ clientId: 'video', purpose: 'post_media', contentType: 'video/mp4', size: 10 }] } });
   await client.posts.createMediaUploads({ body: { profileId: id, platform: 'linkedin', files: [{ clientId: 'deck', purpose: 'post_media', contentType: 'application/pdf', size: 10 }] } });
   await client.posts.getInstagramPostStatus({ query: { jobId: id, profileId: id } });

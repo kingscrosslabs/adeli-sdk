@@ -16,7 +16,8 @@ const post = { id: 'post-1', platform: 'x', accountId: id, profileId: id, provid
 const account = { id, accountId: id, profileId: id, platform: 'x', providerId: null, displayName: null, displayIdentifier: '@wire', connectionStatus: 'connected', grantedPermissions: ['read'], recommendedPermissions: [{ code: 'inbox', label: 'Inbox' }], missingRecommendedPermissions: [], capabilities: { analytics: false, inbox: true }, capabilityRequirements: {}, reconnect: { action: 'restart_oauth', method: 'POST', href: null, provider: 'x' } };
 const profile = { id, name: 'Default', externalId: null, metadata: {}, isDefault: true, createdAt: '2025-01-01T00:00:00.000Z', updatedAt: '2025-01-02T00:00:00.000Z' };
 const comment = { id: 'comment-1', mediaId: 'media-1', parentId: null, authorName: 'Author', authorFullName: null, authorHandle: '@author', avatarUrl: null, profileUrl: null, body: 'hello', likeCount: 0, isCreator: false, isHidden: false, createdAt: '2025-01-01T00:00:00.000Z', authorId: 'author-1', liked: false, replyCount: 0, deletable: true };
-const message = { id: 'message-1', providerId: null, platform: 'facebook', accountId: id, profileId: id, direction: 'outbound', type: 'text', recipient: 'recipient', sender: null, body: 'hello', status: 'sent', occurredAt: '2025-01-01T00:00:00.000Z', createdAt: '2025-01-01T00:00:00.000Z', conversationKey: 'facebook:recipient', story: null };
+const message = { id: 'message-1', providerId: null, platform: 'facebook', accountId: id, profileId: id, direction: 'outbound', type: 'text', recipient: 'recipient', sender: null, body: 'hello', status: 'sent', occurredAt: '2025-01-01T00:00:00.000Z', createdAt: '2025-01-01T00:00:00.000Z', conversationKey: 'facebook:recipient', story: null, attachments: [] };
+const attachment = { type: 'reel', url: 'https://cdn.example/reel.mp4', title: 'Sunset', mediaId: '18000000000000001' };
 const webhook = { id: 'webhook-1', profileId: id, url: 'https://hooks.example/adeli', events: ['comment.created', 'message.postback', 'message.created'], platform: 'instagram', status: 'active', createdAt: '2025-01-01T00:00:00.000Z' };
 const publication = { id, profileId: id, status: 'partial', progress: 1, statusUrl: `/api/v1/publications/${id}`, createdAt: '2025-01-01T00:00:00.000Z', updatedAt: '2025-01-01T00:01:00.000Z', completedAt: '2025-01-01T00:01:00.000Z', targets: [
   { id: '00000000-0000-0000-0000-000000000002', platform: 'x', accountId: id, status: 'published', attempts: 1, result: post, error: null },
@@ -100,9 +101,14 @@ function wireResponse(operationId: string, _status?: string): unknown {
     case 'listComments': return { platform: 'youtube', accountId: id, profileId: id, postId: null, posts: [{ id: 'post-1', caption: null, thumbnailUrl: null, permalink: null, publishedAt: null, commentsCount: null, editable: false }], comments: [comment], nextCursor: null, complete: false, syncedAt: null };
     case 'createComment': return { platform: 'youtube', accountId: id, profileId: id, comment };
     case 'updateComment': return { platform: 'youtube', accountId: id, profileId: id, comment: { id: 'comment-1', hidden: false, liked: true } };
-    case 'listMessages': return { status: 'partial', messages: [message], errors: [errorRecord], nextCursor: 'older-page' };
+    case 'listMessages': return { status: 'partial', messages: [message, { ...message, id: 'message-2', direction: 'inbound', type: 'media', status: 'received', attachments: [attachment] }], errors: [errorRecord], nextCursor: 'older-page' };
     case 'sendMessage': return message;
-    case 'sendInstagramMessage': return { ...message, platform: 'instagram', providerId: 'instagram_message_1', type: 'buttons', recipient: 'igsid-1', sender: 'igsid-business' };
+    case 'sendInstagramMessage': return { ...message, platform: 'instagram', providerId: 'mid-1', type: 'buttons', recipient: 'igsid-1', sender: 'igsid-business', status: _status === '200' ? 'delivered' : 'sent' };
+    case 'getMessageMedia': return { messageId: id, providerId: 'wamid.1', platform: 'whatsapp', accountId: id, profileId: id, attachments: [{ type: 'file', url: 'https://cdn.example/receipt.pdf', title: 'receipt.pdf', mediaId: 'wa-media-1' }] };
+    case 'reactToMessage': return { messageId: id, providerId: 'mid-1', platform: 'instagram', accountId: id, profileId: id, action: 'react', reaction: '❤️' };
+    case 'removeMessageReaction': return { messageId: id, providerId: 'mid-1', platform: 'instagram', accountId: id, profileId: id, action: 'unreact', reaction: null };
+    case 'sendConversationAction': return { platform: 'facebook', accountId: id, profileId: id, conversationKey: 'facebook:2468', action: 'typing_on' };
+    case 'getMessagingUser': return { platform: 'facebook', accountId: id, profileId: id, user: { id: '2468', username: null, name: 'Sam', avatarUrl: 'https://cdn.example/avatar.jpg' } };
     case 'getInstagramUser': return { platform: 'instagram', accountId: id, profileId: id, user: { id: '1796', username: 'maya.makes', name: null, followerCount: null, isFollowing: true, isFollowedByAccount: null } };
     case 'getInstagramConversation': return { platform: 'instagram', accountId: id, profileId: id, conversationId: 'conversation-1', messages: [{ id: 'mid-2', direction: 'inbound', fromId: '1796', text: 'Get the guide', createdAt: '2026-11-25T15:21:04.000Z' }, { id: 'mid-1', direction: 'outbound', fromId: 'igsid-business', text: null, createdAt: '2026-11-25T15:20:31.000Z' }] };
     case 'getInstagramAccountInsights': return { platform: 'instagram', accountId: id, profileId: id, insights: [{ name: 'reach', title: 'Reach', period: 'day', total_value: { value: 0 }, values: [{ value: 0, end_time: '2025-01-01T00:00:00.000Z' }] }], fetchedAt: profile.updatedAt };
@@ -151,7 +157,7 @@ type WireCase = { id: string; call: (options: RequestOptions) => Promise<ApiResp
 function jsonBody(body: Record<string, unknown>): ExpectedBody { return body; }
 function requireRequest(value: Request | undefined, id: string): Request { if (value === undefined) throw new Error(`${id}: fetch was not called`); return value; }
 // Request expectations are deliberately written independently of operations metadata; the registry is only a coverage allow-list.
-test('all 80 registered operations preserve exact wire requests and response envelopes', async () => {
+test('all 86 registered operations preserve exact wire requests and response envelopes', async () => {
   let currentFixture: WireCase | undefined;
   let returnUnauthorized = false;
   const unauthorizedDetails = { reason: 'wire-contract', nested: { preserved: true } };
@@ -202,10 +208,15 @@ test('all 80 registered operations preserve exact wire requests and response env
     { id: 'updateComment', call: (o) => client.comments.updateComment({ path: { commentId: 'comment/a' }, body: { platform: 'youtube', accountId: id, profileId: id, liked: false } }, o), method: 'PATCH', path: '/api/v1/comments/comment%2Fa', body: jsonBody({ platform: 'youtube', accountId: id, profileId: id, liked: false }), status: 200, response: wireResponse('updateComment') },
     { id: 'deleteComment', call: (o) => client.comments.deleteComment({ path: { commentId: id }, query: { platform: 'youtube', accountId: id, profileId: id, banAuthor: 'false' } }, o), method: 'DELETE', path: `/api/v1/comments/${id}`, query: `platform=youtube&accountId=${id}&profileId=${id}&banAuthor=false`, status: 204, response: undefined },
     { id: 'listMessages', call: (o) => client.messages.listMessages({ query: { platform: 'facebook', accountId: id, profileId: id, conversationKey: 'facebook:recipient', cursor: 'newer-page', limit: 50 } }, o), method: 'GET', path: '/api/v1/messages', query: `platform=facebook&accountId=${id}&profileId=${id}&conversationKey=facebook%3Arecipient&cursor=newer-page&limit=50`, status: 207, response: wireResponse('listMessages') },
-    { id: 'sendMessage', call: (o) => client.messages.sendMessage({ body: { platform: 'whatsapp', accountId: id, profileId: id, recipient: '+15555550123', text: 'hello' } }, o), method: 'POST', path: '/api/v1/messages', body: jsonBody({ platform: 'whatsapp', accountId: id, profileId: id, recipient: '+15555550123', text: 'hello' }), status: 201, response: wireResponse('sendMessage') },
-    { id: 'sendInstagramMessage', call: (o) => client.messages.sendInstagramMessage({ body: { accountId: id, profileId: id, recipient: { commentId: 'comment-1' }, text: 'hello', buttons: [{ type: 'postback', title: 'Yes', payload: 'yes' }, { type: 'url', title: 'Shop', url: 'https://shop.example/' }] } }, o), method: 'POST', path: '/api/v1/messages/instagram', body: jsonBody({ accountId: id, profileId: id, recipient: { commentId: 'comment-1' }, text: 'hello', buttons: [{ type: 'postback', title: 'Yes', payload: 'yes' }, { type: 'url', title: 'Shop', url: 'https://shop.example/' }] }), status: 201, response: wireResponse('sendInstagramMessage') },
+    { id: 'sendMessage', call: (o) => client.messages.sendMessage({ body: { platform: 'whatsapp', accountId: id, profileId: id, recipient: '+15555550123', attachment: { type: 'image', uploadId: 'upload-1' }, caption: 'hello', replyTo: { messageId: 'wamid.0' } } }, { ...o, idempotencyKey: 'send-key' }), method: 'POST', path: '/api/v1/messages', body: jsonBody({ platform: 'whatsapp', accountId: id, profileId: id, recipient: '+15555550123', attachment: { type: 'image', uploadId: 'upload-1' }, caption: 'hello', replyTo: { messageId: 'wamid.0' } }), status: 201, response: wireResponse('sendMessage'), idempotencyKey: 'send-key' },
+    { id: 'sendInstagramMessage', call: (o) => client.messages.sendInstagramMessage({ body: { accountId: id, profileId: id, recipient: { commentId: 'comment-1' }, text: 'hello', buttons: [{ type: 'postback', title: 'Yes', payload: 'yes' }, { type: 'url', title: 'Shop', url: 'https://shop.example/' }] } }, { ...o, idempotencyKey: 'instagram-send-key' }), method: 'POST', path: '/api/v1/messages/instagram', body: jsonBody({ accountId: id, profileId: id, recipient: { commentId: 'comment-1' }, text: 'hello', buttons: [{ type: 'postback', title: 'Yes', payload: 'yes' }, { type: 'url', title: 'Shop', url: 'https://shop.example/' }] }), status: 201, response: wireResponse('sendInstagramMessage'), idempotencyKey: 'instagram-send-key' },
     { id: 'getInstagramUser', call: (o) => client.messages.getInstagramUser({ path: { igsid: '1796' }, query: { accountId: id, profileId: id } }, o), method: 'GET', path: '/api/v1/messages/instagram/users/1796', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getInstagramUser') },
     { id: 'getInstagramConversation', call: (o) => client.messages.getInstagramConversation({ path: { igsid: '1796' }, query: { accountId: id, profileId: id, limit: 3 } }, o), method: 'GET', path: '/api/v1/messages/instagram/conversations/1796', query: `accountId=${id}&profileId=${id}&limit=3`, status: 200, response: wireResponse('getInstagramConversation') },
+    { id: 'getMessageMedia', call: (o) => client.messages.getMessageMedia({ path: { messageId: id }, query: { accountId: id, profileId: id } }, o), method: 'GET', path: `/api/v1/messages/${id}/media`, query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getMessageMedia') },
+    { id: 'reactToMessage', call: (o) => client.messages.reactToMessage({ path: { messageId: 'mid/1' }, body: { accountId: id, profileId: id, reaction: '❤️' } }, o), method: 'POST', path: '/api/v1/messages/mid%2F1/reactions', body: jsonBody({ accountId: id, profileId: id, reaction: '❤️' }), status: 200, response: wireResponse('reactToMessage') },
+    { id: 'removeMessageReaction', call: (o) => client.messages.removeMessageReaction({ path: { messageId: 'mid-1' }, query: { accountId: id, profileId: id } }, o), method: 'DELETE', path: '/api/v1/messages/mid-1/reactions', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('removeMessageReaction') },
+    { id: 'sendConversationAction', call: (o) => client.messages.sendConversationAction({ path: { conversationKey: 'facebook:2468' }, body: { accountId: id, profileId: id, action: 'typing_on' } }, o), method: 'POST', path: '/api/v1/conversations/facebook%3A2468/actions', body: jsonBody({ accountId: id, profileId: id, action: 'typing_on' }), status: 200, response: wireResponse('sendConversationAction') },
+    { id: 'getMessagingUser', call: (o) => client.messages.getMessagingUser({ path: { userId: '2468' }, query: { accountId: id, profileId: id } }, o), method: 'GET', path: '/api/v1/messages/users/2468', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getMessagingUser') },
     { id: 'getInstagramAccountInsights', call: (o) => client.analytics.getInstagramAccountInsights({ query: { accountId: id, profileId: id } }, o), method: 'GET', path: '/api/v1/analytics/instagram/account-insights', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getInstagramAccountInsights') },
     { id: 'getFacebookPageMetrics', call: (o) => client.analytics.getFacebookPageMetrics({ query: { accountId: id, profileId: id } }, o), method: 'GET', path: '/api/v1/analytics/facebook/page-metrics', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getFacebookPageMetrics') },
     { id: 'getTikTokAccountAnalytics', call: (o) => client.analytics.getTikTokAccountAnalytics({ query: { accountId: id, profileId: id } }, o), method: 'GET', path: '/api/v1/analytics/tiktok/account-analytics', query: `accountId=${id}&profileId=${id}`, status: 200, response: wireResponse('getTikTokAccountAnalytics') },
@@ -249,7 +260,7 @@ test('all 80 registered operations preserve exact wire requests and response env
   const { operations } = await import('../src/operations.js');
   expect(new Set(cases.map((item) => item.id))).toEqual(new Set(Object.keys(operations)));
   expect(cases).toHaveLength(Object.keys(operations).length);
-  expect(declaredSuccessPairs()).toHaveLength(92);
+  expect(declaredSuccessPairs()).toHaveLength(99);
   for (const fixture of cases) {
     for (const status of successStatuses(fixture.id)) {
       delete state.request;
@@ -304,6 +315,32 @@ test('idempotent Ads writes preserve fresh 201 and replay 200 responses', async 
   await expect(client.ads.createAdAccount(args, { idempotencyKey: 'stable-ad-key' })).resolves.toMatchObject({ status: 201, data: bodies[0] });
   await expect(client.ads.createAdAccount(args, { idempotencyKey: 'stable-ad-key' })).resolves.toMatchObject({ status: 200, data: bodies[1] });
   expect(seenKeys).toEqual(['stable-ad-key', 'stable-ad-key']);
+});
+
+test('message sends accept a 200 idempotent replay and surface idempotency conflicts, never retrying', async () => {
+  const seenKeys: string[] = [];
+  const replies = [
+    { status: 201, body: { ...message, id: 'message-9', platform: 'instagram', providerId: 'mid-9' } },
+    { status: 200, body: { ...message, id: 'message-9', platform: 'instagram', providerId: 'mid-9' } },
+    { status: 409, body: { error: { code: 'idempotency_conflict', message: 'This Idempotency-Key was used with a different request', details: null } } },
+    { status: 409, body: { error: { code: 'idempotency_in_progress', message: 'A request with this Idempotency-Key is still running', details: null } } },
+  ];
+  let call = 0;
+  const client = new Adeli({ apiKey: key, baseURL, maxRetries: 3, fetch: async (_input, init) => {
+    seenKeys.push(new Headers(init?.headers).get('idempotency-key') ?? '');
+    const reply = replies[call++]!;
+    return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'content-type': 'application/json' } });
+  } });
+  const body = { platform: 'instagram' as const, accountId: id, recipient: 'igsid-1', text: 'hello' };
+  const first = await client.messages.sendMessage({ body }, { idempotencyKey: 'send-once' });
+  validateSuccess('sendMessage', '201', first.data);
+  const replay = await client.messages.sendMessage({ body }, { idempotencyKey: 'send-once' });
+  validateSuccess('sendMessage', '200', replay.data);
+  expect(replay).toMatchObject({ status: 200, data: { id: 'message-9' } });
+  await expect(client.messages.sendMessage({ body: { ...body, text: 'changed' } }, { idempotencyKey: 'send-once' })).rejects.toMatchObject({ status: 409, code: 'idempotency_conflict' });
+  await expect(client.messages.sendInstagramMessage({ body: { accountId: id, recipient: { id: 'igsid-1' }, text: 'hello' } }, { idempotencyKey: 'send-twice' })).rejects.toMatchObject({ status: 409, code: 'idempotency_in_progress' });
+  expect(seenKeys).toEqual(['send-once', 'send-once', 'send-once', 'send-twice']);
+  await expect(client.messages.sendMessage({ body }, { idempotencyKey: ' ' })).rejects.toThrow(TypeError);
 });
 
 test('comment responses carry the nullable authorId through listComments and Instagram createComment', async () => {

@@ -11,7 +11,7 @@ export type { ConnectionPollingClient, FacebookPollingClient, InstagramPollingCl
 export { iterateCommentPages, iterateComments } from './comments.js';
 export type { CommentIteratorOptions, CommentIteratorQuery, CommentsClient } from './comments.js';
 export { DEFAULT_WEBHOOK_TOLERANCE_SECONDS, parseWebhookEvent, verifyWebhookSignature } from './webhooks.js';
-export type { CommentCreatedEvent, InstagramCommentCreatedEvent, MessageAttachmentType, MessageCreatedAttachment, MessageCreatedEvent, MessageCreatedPlatform, MessageCreatedStory, MessagePostbackEvent, TikTokCommentCreatedEvent, UnknownWebhookEvent, VerifyWebhookSignatureInput, WebhookEvent, WebhookEventType, WebhookPayload, WebhookPlatform } from './webhooks.js';
+export type { CommentCreatedEvent, FacebookCommentCreatedEvent, InstagramCommentCreatedEvent, MessageAttachmentType, MessageCreatedAttachment, MessageCreatedData, MessageCreatedEvent, MessageCreatedPlatform, MessageCreatedStory, MessageDeletedEvent, MessageEchoEvent, MessageEchoSource, MessagePostbackEvent, MessagePostbackPlatform, MessageReactionEvent, MessageSender, MessageStatusEvent, MessageStatusEventStatus, TikTokCommentCreatedEvent, UnknownWebhookEvent, VerifyWebhookSignatureInput, WebhookEvent, WebhookEventType, WebhookPayload, WebhookPlatform } from './webhooks.js';
 export { iterateConversation, iterateConversationPages } from './messages.js';
 export type { ConversationIteratorOptions, ConversationIteratorQuery, MessagesClient } from './messages.js';
 export { iteratePostPages, iteratePosts } from './posts.js';

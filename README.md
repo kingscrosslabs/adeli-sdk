@@ -226,7 +226,11 @@ export async function POST(request: Request) {
   }
   if (event.type === 'message.created') {
     // An inbound Instagram, Facebook or WhatsApp DM: event.platform, event.data.conversationKey,
-    // event.data.from.id, event.data.text (null for attachments only), event.data.attachments
+    // event.data.from (id, username, name, avatarUrl), event.data.text (null for attachments only),
+    // event.data.attachments
+  }
+  if (event.type === 'message.status') {
+    // event.data.messageId was delivered, read, or (WhatsApp) failed with event.data.error
   }
   return new Response(null, { status: 204 });
 }
@@ -250,18 +254,35 @@ console.log(result.delivered, result.statusCode); // true 204
 
 Events by platform (`createWebhook` with `platform` receives only that platform's events; a platform with an event it does not send is `422 unsupported_for_platform`):
 
-| Platform    | Events                                                   |
-| ----------- | -------------------------------------------------------- |
-| `instagram` | `comment.created`, `message.postback`, `message.created` |
-| `tiktok`    | `comment.created`                                        |
-| `facebook`  | `message.created`                                        |
-| `whatsapp`  | `message.created`                                        |
+| Platform    | Events |
+| ----------- | ------ |
+| `instagram` | `comment.created`, `message.postback`, `message.created`, `message.status`, `message.echo`, `message.deleted`, `message.reaction` |
+| `tiktok`    | `comment.created` |
+| `facebook`  | `comment.created`, `message.postback`, `message.created`, `message.status`, `message.echo`, `message.deleted`, `message.reaction` |
+| `whatsapp`  | `message.created`, `message.status`, `message.echo`, `message.reaction` |
 
-`message.created` is an inbound direct message; echoes and the account's own sends are never delivered. An event type this SDK version does not know parses as `type: 'unknown'`.
+A webhook receives only the events it lists. `message.created` is an inbound direct message; the account's own sends are never a `message.created`, so a bot that answers every one does not answer itself. They arrive as `message.echo` instead, with `data.source` `api` for a send made through Adeli and `native_app` for one typed in the platform's app. `message.status` reports `delivered`, `read` or (WhatsApp) `failed` for a message the account sent; `message.deleted` an unsend; `message.reaction` a reaction added (`action: 'react'`) or removed (`'unreact'`). An event type this SDK version does not know parses as `type: 'unknown'`.
+
+`event.data.attachments[].type` is `image`, `video`, `audio`, `file`, `sticker`, `share`, `reel` or `post`, with `url`, `title` and `mediaId`. More types may be added: `parseWebhookEvent` reads a type it does not know as `file`, so a `switch` over the type keeps compiling after an upgrade only if it has a `default`. A WhatsApp file Adeli could not copy has `url: null` and a `mediaId`; `client.messages.getMessageMedia({ path: { messageId }, query: { accountId } })` copies it again.
 
 On Instagram, `event.data.story` is `{ type: 'reply' | 'mention', id, url }` when the message replies to the account's story or mentions it in someone else's, and null otherwise. To gate a flow on a follow, read the sender with `client.messages.getInstagramUser({ path: { igsid: event.data.from.id }, query: { accountId: event.accountId } })` and check `user.isFollowing`; Instagram answers once the person has messaged the account or tapped one of its buttons, and `409 user_consent_required` before that.
 
 See `examples/webhook-receiver.ts` for a fuller receiver.
+
+### Send messages
+
+Reply to a `message.created` event, quoting the message it answers:
+
+```ts
+await adeli.messages.sendMessage(
+  { body: { platform: 'instagram', accountId, recipient: event.data.from.id, text: 'On its way!', replyTo: { messageId: event.data.messageId } } },
+  { idempotencyKey: `reply-${event.id}` },
+);
+```
+
+Instagram and Facebook take `text`, an `attachment` (`{ type, uploadId }` from `createMediaUploads` with purpose `message_media`, or `{ type, url }`), or both. WhatsApp takes a `template`, `text`, or an `attachment` with an optional `caption`. Facebook's `recipient` may be `{ commentId }` for a private reply, and its text may carry up to three `buttons`. With an `idempotencyKey`, a repeat with the same body answers `200` with the first message and sends nothing; a different body is `409 idempotency_conflict`. Sends are never retried automatically.
+
+`messages.reactToMessage` and `messages.removeMessageReaction` react to a message as the account, `messages.sendConversationAction` shows typing or marks a conversation seen, and `messages.getMessagingUser` reads the person's name, username and picture.
 
 ### Handle errors
 

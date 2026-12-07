@@ -21,7 +21,16 @@ export function startWebhookReceiver(port = Number(process.env.PORT ?? 4242)) {
       console.log(`TikTok comment on ${event.data.mediaId} from @${event.data.from.username ?? 'unknown'}: ${event.data.text}${event.test ? ' (test)' : ''}`);
     } else if (event.type === 'message.created') {
       const attachments = event.data.attachments.map(attachment => attachment.type).join(', ');
-      console.log(`${event.platform} DM in ${event.data.conversationKey} from ${event.data.from.id}: ${event.data.text ?? `[${attachments}]`}`);
+      console.log(`${event.platform} DM in ${event.data.conversationKey} from ${event.data.from.name ?? event.data.from.id}: ${event.data.text ?? `[${attachments}]`}`);
+    } else if (event.type === 'message.echo') {
+      // `api` sends were made through Adeli; you may have recorded them already.
+      if (event.data.source === 'native_app') console.log(`${event.platform} reply typed in the app in ${event.data.conversationKey}: ${event.data.text ?? '[attachment]'}`);
+    } else if (event.type === 'message.status') {
+      console.log(`${event.data.messageId} ${event.data.status}${event.data.error ? `: ${event.data.error.message ?? event.data.error.code}` : ''}`);
+    } else if (event.type === 'message.reaction') {
+      console.log(`${event.data.from.id} ${event.data.action === 'react' ? `reacted ${event.data.reaction ?? ''} to` : 'removed a reaction from'} ${event.data.messageId}`);
+    } else if (event.type === 'comment.created' && event.platform === 'facebook') {
+      console.log(`Facebook comment on ${event.data.mediaId} from ${event.data.from?.name ?? 'unknown'}: ${event.data.text}`);
     } else if (event.type === 'comment.created') {
       console.log(`Instagram comment on ${event.data.mediaId} from @${event.data.from.username ?? 'unknown'}: ${event.data.text}`);
     } else {

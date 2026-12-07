@@ -572,6 +572,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messages/{messageId}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a message's attachments
+         * @description A stored message's attachments, by Adeli's message id or the platform's. WhatsApp sends media as an id, and Adeli copies each file to its own storage when the message arrives so `message.created` carries a link; when that copy failed the attachment has `url: null` and its `mediaId`, and this call copies it again (Meta keeps WhatsApp media for 30 days). Instagram and Facebook attachments are returned as stored. Unknown or another workspace's message is 404 message_not_found.
+         */
+        get: operations["getMessageMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/{messageId}/reactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * React to a message
+         * @description Reacts to a message in a conversation, as the account. Messenger and Instagram send Meta's react sender action, with a reaction name (Instagram accepts only `love`); WhatsApp sends a reaction message with an emoji. A reaction is not counted against the plan's messages. Unknown message is 404 message_not_found; outside Meta's 24-hour window, 409 window_closed.
+         */
+        post: operations["reactToMessage"];
+        /**
+         * Remove the account's reaction
+         * @description Removes the reaction the account made to a message: Meta's unreact sender action, or a WhatsApp reaction with an empty emoji.
+         */
+        delete: operations["removeMessageReaction"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversationKey}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show typing or mark a conversation seen
+         * @description `typing_on` and `typing_off` show and hide the account's typing indicator; `mark_seen` marks the person's messages seen. On WhatsApp, `mark_seen` marks the customer's newest message read, and `typing_on` also marks it read, since WhatsApp only shows typing that way; WhatsApp clears the indicator itself after 25 seconds or with the next reply, so `typing_off` is 400 unsupported_for_platform. Nothing is sent to the person as a message and nothing is counted.
+         */
+        post: operations["sendConversationAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messages/users/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the person in a conversation
+         * @description The name, username (Instagram) and profile picture of the person on the other side of one of the account's conversations, on Instagram, Facebook or WhatsApp. Instagram and Messenger profiles are read from Meta at most once a week per person, and the picture is a copy Adeli keeps; WhatsApp gives the profile name the customer's messages carried, and never a picture. Someone with no conversation with the account is 404 user_not_found. For whether an Instagram user follows the account, use getInstagramUser.
+         */
+        get: operations["getMessagingUser"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/messages/instagram/users/{igsid}": {
         parameters: {
             query?: never;
@@ -627,7 +711,7 @@ export interface paths {
         put?: never;
         /**
          * Create a webhook
-         * @description Registers a URL for comment.created, message.postback and message.created events on one profile. Pass `platform` (`instagram`, `tiktok`, `facebook` or `whatsapp`) to receive one platform's events only; omit it to receive every supported platform. Each platform sends only some events: `comment.created` comes from Instagram and TikTok, `message.postback` from Instagram, and `message.created` (inbound direct messages) from Instagram, Facebook and WhatsApp. A platform with an event it does not send is 422 unsupported_for_platform. The signing secret is returned only in this response.
+         * @description Registers a URL for comment.created, message.postback, message.created, message.status, message.echo, message.deleted and message.reaction events on one profile; a webhook receives only the events it lists. Pass `platform` (`instagram`, `tiktok`, `facebook` or `whatsapp`) to receive one platform's events only; omit it to receive every supported platform. Each platform sends only some events: `comment.created` comes from Instagram, TikTok and Facebook, `message.postback` from Instagram and Facebook, `message.created` (inbound direct messages), `message.status` (delivery and read receipts), `message.echo` (messages the account sent itself) and `message.reaction` from Instagram, Facebook and WhatsApp, and `message.deleted` (unsends) from Instagram and Facebook. A platform with an event it does not send is 422 unsupported_for_platform. The signing secret is returned only in this response.
          */
         post: operations["createWebhook"];
         delete?: never;
@@ -1034,7 +1118,7 @@ export interface paths {
         put?: never;
         /**
          * Create a paused campaign
-         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta, creates nothing and answers 200 with the steps checked. A body without `objective` boosts a Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. A body without `objective` boosts a Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
          */
         post: operations["createCampaign"];
         delete?: never;
@@ -1137,7 +1221,7 @@ export interface paths {
         };
         /**
          * List the Instagram accounts a Meta ad account can run ads as
-         * @description Meta only. Pass an `id` as `instagramAccountId` when creating a campaign.
+         * @description Meta only. Pass an `id` as `instagramAccountId` when creating a campaign. Served from a copy at most an hour old. An Instagram account appears only once it is connected to the ad account in Meta Business Settings; one linked only to the Page is not listed.
          */
         get: operations["listAdInstagramAccounts"];
         put?: never;
@@ -1455,12 +1539,19 @@ export interface components {
             profileId: string;
             /** @enum {string} */
             direction: "inbound" | "outbound";
-            /** @enum {string} */
-            type: "text" | "template" | "unsupported";
+            /**
+             * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+             * @enum {string}
+             */
+            type: "text" | "template" | "unsupported" | "media";
             recipient: string | null;
             sender: string | null;
             body: string;
-            status: string;
+            /**
+             * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+             * @enum {string}
+             */
+            status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
             /** Format: date-time */
             occurredAt: string;
             /** Format: date-time */
@@ -1479,6 +1570,20 @@ export interface components {
                 /** @description Instagram's link to the story; it stops working when the story expires. */
                 url: string | null;
             } | null;
+            /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+            attachments?: {
+                /**
+                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                 * @enum {string}
+                 */
+                type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                url: string | null;
+                /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                title: string | null;
+                /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                mediaId: string | null;
+            }[];
         };
         Publication: {
             /** Format: uuid */
@@ -1653,12 +1758,19 @@ export interface components {
                 profileId: string;
                 /** @enum {string} */
                 direction: "inbound" | "outbound";
-                /** @enum {string} */
-                type: "text" | "template" | "unsupported";
+                /**
+                 * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+                 * @enum {string}
+                 */
+                type: "text" | "template" | "unsupported" | "media";
                 recipient: string | null;
                 sender: string | null;
                 body: string;
-                status: string;
+                /**
+                 * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                 * @enum {string}
+                 */
+                status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
                 /** Format: date-time */
                 occurredAt: string;
                 /** Format: date-time */
@@ -1677,6 +1789,20 @@ export interface components {
                     /** @description Instagram's link to the story; it stops working when the story expires. */
                     url: string | null;
                 } | null;
+                /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+                attachments?: {
+                    /**
+                     * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                     * @enum {string}
+                     */
+                    type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                    /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                    url: string | null;
+                    /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                    title: string | null;
+                    /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                    mediaId: string | null;
+                }[];
             }[];
             errors: {
                 /** @enum {string} */
@@ -4284,13 +4410,19 @@ export interface operations {
                 "application/json": {
                     /** Format: uuid */
                     profileId: string;
-                    /** @enum {string} */
-                    platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin";
-                    platforms?: ("instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin")[];
+                    /**
+                     * @description whatsapp accepts only purpose message_media.
+                     * @enum {string}
+                     */
+                    platform?: "instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "whatsapp";
+                    platforms?: ("instagram" | "facebook" | "tiktok" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "whatsapp")[];
                     files: {
                         clientId: string;
-                        /** @enum {string} */
-                        purpose: "post_media" | "youtube_thumbnail";
+                        /**
+                         * @description message_media is a direct-message attachment for instagram, facebook or whatsapp, sent with POST /api/v1/messages.
+                         * @enum {string}
+                         */
+                        purpose: "post_media" | "youtube_thumbnail" | "message_media";
                         contentType: string;
                         size: number;
                         filename?: string;
@@ -6998,12 +7130,19 @@ export interface operations {
                             profileId: string;
                             /** @enum {string} */
                             direction: "inbound" | "outbound";
-                            /** @enum {string} */
-                            type: "text" | "template" | "unsupported";
+                            /**
+                             * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+                             * @enum {string}
+                             */
+                            type: "text" | "template" | "unsupported" | "media";
                             recipient: string | null;
                             sender: string | null;
                             body: string;
-                            status: string;
+                            /**
+                             * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                             * @enum {string}
+                             */
+                            status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
                             /** Format: date-time */
                             occurredAt: string;
                             /** Format: date-time */
@@ -7022,6 +7161,20 @@ export interface operations {
                                 /** @description Instagram's link to the story; it stops working when the story expires. */
                                 url: string | null;
                             } | null;
+                            /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+                            attachments?: {
+                                /**
+                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                                 * @enum {string}
+                                 */
+                                type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                                /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                                url: string | null;
+                                /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                                title: string | null;
+                                /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                                mediaId: string | null;
+                            }[];
                         }[];
                         errors: {
                             /** @enum {string} */
@@ -7056,12 +7209,19 @@ export interface operations {
                             profileId: string;
                             /** @enum {string} */
                             direction: "inbound" | "outbound";
-                            /** @enum {string} */
-                            type: "text" | "template" | "unsupported";
+                            /**
+                             * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+                             * @enum {string}
+                             */
+                            type: "text" | "template" | "unsupported" | "media";
                             recipient: string | null;
                             sender: string | null;
                             body: string;
-                            status: string;
+                            /**
+                             * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                             * @enum {string}
+                             */
+                            status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
                             /** Format: date-time */
                             occurredAt: string;
                             /** Format: date-time */
@@ -7080,6 +7240,20 @@ export interface operations {
                                 /** @description Instagram's link to the story; it stops working when the story expires. */
                                 url: string | null;
                             } | null;
+                            /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+                            attachments?: {
+                                /**
+                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                                 * @enum {string}
+                                 */
+                                type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                                /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                                url: string | null;
+                                /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                                title: string | null;
+                                /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                                mediaId: string | null;
+                            }[];
                         }[];
                         errors: {
                             /** @enum {string} */
@@ -7153,7 +7327,10 @@ export interface operations {
     sendMessage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. Sending again with the same key and body within 24 hours returns the first response with 200 and sends nothing; the same key with a different body is 409 idempotency_conflict, and while the first request is still running 409 idempotency_in_progress. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7167,7 +7344,34 @@ export interface operations {
                     /** Format: uuid */
                     profileId?: string;
                     recipient: string;
-                    text: string;
+                    /** @description The message, 1–1,000 characters. Give text or attachment. */
+                    text?: string;
+                    /** @description One media file to send: an uploadId, or a public https url. */
+                    attachment?: {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /** @description An uploadId from POST /api/v1/media/uploads with purpose message_media. */
+                        uploadId: string;
+                    } | {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /**
+                         * Format: uri
+                         * @description A public https link to the file. The platform downloads it when the message is sent.
+                         */
+                        url: string;
+                    };
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
                 } | {
                     /** @constant */
                     platform: "facebook";
@@ -7175,8 +7379,53 @@ export interface operations {
                     accountId: string;
                     /** Format: uuid */
                     profileId?: string;
-                    recipient: string;
-                    text: string;
+                    /** @description The person's PSID, as a string or { id }, or { commentId } to send a private reply to that comment's author (once per comment, within 7 days). */
+                    recipient: string | {
+                        id: string;
+                    } | {
+                        commentId: string;
+                    };
+                    /** @description The message, 1–1,000 characters, or up to 640 with buttons. Give text or attachment. */
+                    text?: string;
+                    /** @description One media file to send: an uploadId, or a public https url. */
+                    attachment?: {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /** @description An uploadId from POST /api/v1/media/uploads with purpose message_media. */
+                        uploadId: string;
+                    } | {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /**
+                         * Format: uri
+                         * @description A public https link to the file. The platform downloads it when the message is sent.
+                         */
+                        url: string;
+                    };
+                    /** @description Up to three buttons, sent as a button template with the text. */
+                    buttons?: ({
+                        /** @constant */
+                        type: "postback";
+                        title: string;
+                        payload: string;
+                    } | {
+                        /** @constant */
+                        type: "url";
+                        title: string;
+                        /** Format: uri */
+                        url: string;
+                    })[];
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
                 } | {
                     /** @constant */
                     platform: "whatsapp";
@@ -7191,6 +7440,11 @@ export interface operations {
                         /** @default [] */
                         bodyParameters?: string[];
                     };
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
                 } | {
                     /** @constant */
                     platform: "whatsapp";
@@ -7201,12 +7455,53 @@ export interface operations {
                     recipient: string;
                     /** @description Free text, sent only inside the 24-hour window after the customer's last message; 409 window_closed otherwise. Send a template outside it. */
                     text: string;
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
+                } | {
+                    /** @constant */
+                    platform: "whatsapp";
+                    /** Format: uuid */
+                    accountId: string;
+                    /** Format: uuid */
+                    profileId?: string;
+                    recipient: string;
+                    /** @description One media file to send: an uploadId, or a public https url. */
+                    attachment: {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /** @description An uploadId from POST /api/v1/media/uploads with purpose message_media. */
+                        uploadId: string;
+                    } | {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /**
+                         * Format: uri
+                         * @description A public https link to the file. The platform downloads it when the message is sent.
+                         */
+                        url: string;
+                    };
+                    /** @description Text under the photo, video or document, up to 1,024 characters. Audio takes none. */
+                    caption?: string;
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
                 };
             };
         };
         responses: {
             /** @description Success */
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7222,12 +7517,19 @@ export interface operations {
                         profileId: string;
                         /** @enum {string} */
                         direction: "inbound" | "outbound";
-                        /** @enum {string} */
-                        type: "text" | "template" | "unsupported";
+                        /**
+                         * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+                         * @enum {string}
+                         */
+                        type: "text" | "template" | "unsupported" | "media";
                         recipient: string | null;
                         sender: string | null;
                         body: string;
-                        status: string;
+                        /**
+                         * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
                         /** Format: date-time */
                         occurredAt: string;
                         /** Format: date-time */
@@ -7246,6 +7548,85 @@ export interface operations {
                             /** @description Instagram's link to the story; it stops working when the story expires. */
                             url: string | null;
                         } | null;
+                        /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+                        attachments?: {
+                            /**
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @enum {string}
+                             */
+                            type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                            /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                            url: string | null;
+                            /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                            title: string | null;
+                            /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                            mediaId: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        providerId: string | null;
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @enum {string} */
+                        direction: "inbound" | "outbound";
+                        /**
+                         * @description `media` is a message sent as an attachment through Adeli; a received attachment-only message is `unsupported`, with its `attachments`.
+                         * @enum {string}
+                         */
+                        type: "text" | "template" | "unsupported" | "media";
+                        recipient: string | null;
+                        sender: string | null;
+                        body: string;
+                        /**
+                         * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
+                        /** Format: date-time */
+                        occurredAt: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** @description `<platform>:<counterparty id>` (an IGSID, a PSID, or a WhatsApp wa_id in digits), scoped to accountId: with accountId it identifies one conversation. Pass it to listMessages to read that conversation. Null when the counterparty is unknown; optional so clients built before it existed still type-check. */
+                        conversationKey?: string | null;
+                        /** @description The Instagram story this message replies to or mentions; null for every other message. Optional so clients built before it existed still type-check. */
+                        story?: {
+                            /**
+                             * @description `reply` to one of the account's stories, or a `mention` of the account in someone else's story.
+                             * @enum {string}
+                             */
+                            type: "reply" | "mention";
+                            /** @description The story's id. Pass a reply's story id as storyId to listMessages to read every reply to that story. */
+                            id: string | null;
+                            /** @description Instagram's link to the story; it stops working when the story expires. */
+                            url: string | null;
+                        } | null;
+                        /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
+                        attachments?: {
+                            /**
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @enum {string}
+                             */
+                            type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                            /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                            url: string | null;
+                            /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                            title: string | null;
+                            /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                            mediaId: string | null;
+                        }[];
                     };
                 };
             };
@@ -7326,7 +7707,10 @@ export interface operations {
     sendInstagramMessage: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional. Sending again with the same key and body within 24 hours returns the first response with 200 and sends nothing; the same key with a different body is 409 idempotency_conflict, and while the first request is still running 409 idempotency_in_progress. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7342,7 +7726,29 @@ export interface operations {
                     } | {
                         commentId: string;
                     };
-                    text: string;
+                    /** @description The message, 1–1,000 characters, or up to 640 with buttons. Give text or attachment. */
+                    text?: string;
+                    /** @description One media file to send: an uploadId, or a public https url. */
+                    attachment?: {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /** @description An uploadId from POST /api/v1/media/uploads with purpose message_media. */
+                        uploadId: string;
+                    } | {
+                        /**
+                         * @description image, video, audio or file (a document). Instagram takes no files.
+                         * @enum {string}
+                         */
+                        type: "image" | "video" | "audio" | "file";
+                        /**
+                         * Format: uri
+                         * @description A public https link to the file. The platform downloads it when the message is sent.
+                         */
+                        url: string;
+                    };
                     buttons?: ({
                         /** @constant */
                         type: "postback";
@@ -7355,10 +7761,63 @@ export interface operations {
                         /** Format: uri */
                         url: string;
                     })[];
+                    /** @description Send as a reply to this message, quoted above it in the conversation. */
+                    replyTo?: {
+                        /** @description The platform's id of the message to reply to: a message's providerId, or messageId on a webhook event. */
+                        messageId: string;
+                    };
                 };
             };
         };
         responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        providerId: string;
+                        /** @constant */
+                        platform: "instagram";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @constant */
+                        direction: "outbound";
+                        /** @enum {string} */
+                        type: "text" | "buttons" | "media";
+                        recipient: string | null;
+                        sender: string;
+                        body: string;
+                        /**
+                         * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
+                        /** Format: date-time */
+                        occurredAt: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** @description The attachment sent, for a media message. Optional so clients built before it existed still type-check. */
+                        attachments?: {
+                            /**
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @enum {string}
+                             */
+                            type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                            /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                            url: string | null;
+                            /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                            title: string | null;
+                            /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                            mediaId: string | null;
+                        }[];
+                    };
+                };
+            };
             /** @description Success */
             201: {
                 headers: {
@@ -7377,16 +7836,33 @@ export interface operations {
                         /** @constant */
                         direction: "outbound";
                         /** @enum {string} */
-                        type: "text" | "buttons";
+                        type: "text" | "buttons" | "media";
                         recipient: string | null;
                         sender: string;
                         body: string;
-                        /** @constant */
-                        status: "sent";
+                        /**
+                         * @description `received` for an inbound message. An outbound message is `sent` once the platform accepts it, then `delivered` and `read` as the platform reports them, or `failed`; `pending` only while a WhatsApp send is in flight. Instagram reports reads but never deliveries, so an Instagram message goes from `sent` to `read`.
+                         * @enum {string}
+                         */
+                        status: "pending" | "sent" | "delivered" | "read" | "failed" | "received";
                         /** Format: date-time */
                         occurredAt: string;
                         /** Format: date-time */
                         createdAt: string;
+                        /** @description The attachment sent, for a media message. Optional so clients built before it existed still type-check. */
+                        attachments?: {
+                            /**
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @enum {string}
+                             */
+                            type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                            /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                            url: string | null;
+                            /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                            title: string | null;
+                            /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                            mediaId: string | null;
+                        }[];
                     };
                 };
             };
@@ -7437,6 +7913,535 @@ export interface operations {
             };
             /** @description The request conflicts with existing state */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getMessageMedia: {
+        parameters: {
+            query?: {
+                /** @description The account the message belongs to. It names its profile, so `profileId` can be left out. */
+                accountId?: string;
+                /** @description The profile, when no `accountId` is given. */
+                profileId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description A message: Adeli's `id` from listMessages, or the platform's id (`providerId`, or `messageId` in a webhook event). */
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Adeli's id for the message. */
+                        messageId: string;
+                        /** @description The platform's message id. */
+                        providerId: string | null;
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        attachments: {
+                            /**
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @enum {string}
+                             */
+                            type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
+                            /** @description A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy. */
+                            url: string | null;
+                            /** @description A shared item's title or caption, or a WhatsApp document's file name. */
+                            title: string | null;
+                            /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
+                            mediaId: string | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reactToMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A message: Adeli's `id` from listMessages, or the platform's id (`providerId`, or `messageId` in a webhook event). */
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description The account the message belongs to. It names its profile.
+                     */
+                    accountId?: string;
+                    /** Format: uuid */
+                    profileId?: string;
+                    /** @description On WhatsApp, an emoji (default ❤️). On Facebook, Meta's reaction name: love, like, smile, wow, sad or angry (default love). Instagram accepts only love, the default. */
+                    reaction?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Adeli's id for the message reacted to. */
+                        messageId: string;
+                        /** @description The platform's message id. */
+                        providerId: string;
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @enum {string} */
+                        action: "react" | "unreact";
+                        /** @description The reaction sent; null when it was removed. */
+                        reaction: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    removeMessageReaction: {
+        parameters: {
+            query?: {
+                /** @description The connected account. It names its profile, so `profileId` can be left out. */
+                accountId?: string;
+                /** @description The profile, when no `accountId` is given. */
+                profileId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description A message: Adeli's `id` from listMessages, or the platform's id (`providerId`, or `messageId` in a webhook event). */
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Adeli's id for the message reacted to. */
+                        messageId: string;
+                        /** @description The platform's message id. */
+                        providerId: string;
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @enum {string} */
+                        action: "react" | "unreact";
+                        /** @description The reaction sent; null when it was removed. */
+                        reaction: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    sendConversationAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A conversation: a message's `conversationKey`, `<platform>:<counterparty id>`, URL-encoded. */
+                conversationKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: uuid
+                     * @description The account whose conversation it is.
+                     */
+                    accountId: string;
+                    /** Format: uuid */
+                    profileId?: string;
+                    /**
+                     * @description typing_on or typing_off shows or hides the typing indicator; mark_seen marks the person's messages seen. WhatsApp has no typing_off.
+                     * @enum {string}
+                     */
+                    action: "typing_on" | "typing_off" | "mark_seen";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        conversationKey: string;
+                        /** @enum {string} */
+                        action: "typing_on" | "typing_off" | "mark_seen";
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getMessagingUser: {
+        parameters: {
+            query: {
+                /** @description The account whose conversation it is. */
+                accountId: string;
+                profileId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The person: `from.id` on a `message.created` event, or a message's `sender` (an IGSID, a PSID, or a WhatsApp number in digits). */
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        platform: "instagram" | "facebook" | "whatsapp";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        user: {
+                            /** @description The person's id on the platform, as message.created from.id gives it. */
+                            id: string;
+                            /** @description Instagram username; null on Facebook and WhatsApp. */
+                            username: string | null;
+                            /** @description Display name, when the platform shares one. */
+                            name: string | null;
+                            /** @description A copy of the profile picture Adeli keeps. Always null on WhatsApp. */
+                            avatarUrl: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7702,7 +8707,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             url: string;
-                            events: ("comment.created" | "message.postback" | "message.created")[];
+                            events: ("comment.created" | "message.postback" | "message.created" | "message.status" | "message.echo" | "message.deleted" | "message.reaction")[];
                             /** @description The one platform this webhook receives events from, or null for every supported platform. Always present in responses; optional so clients built before it existed still type-check. */
                             platform?: ("instagram" | "tiktok" | "facebook" | "whatsapp") | null;
                             /** @enum {string} */
@@ -7764,7 +8769,7 @@ export interface operations {
                     /** Format: uuid */
                     profileId: string;
                     url: string;
-                    events: ("comment.created" | "message.postback" | "message.created")[];
+                    events: ("comment.created" | "message.postback" | "message.created" | "message.status" | "message.echo" | "message.deleted" | "message.reaction")[];
                     /**
                      * @description Receive events from this platform only. Omit to receive every supported platform. `message.postback` requires `instagram` or no platform; `comment.created` requires `instagram`, `tiktok` or no platform; `message.created` requires `instagram`, `facebook`, `whatsapp` or no platform.
                      * @enum {string}
@@ -7787,7 +8792,7 @@ export interface operations {
                             /** Format: uuid */
                             profileId: string;
                             url: string;
-                            events: ("comment.created" | "message.postback" | "message.created")[];
+                            events: ("comment.created" | "message.postback" | "message.created" | "message.status" | "message.echo" | "message.deleted" | "message.reaction")[];
                             /** @description The one platform this webhook receives events from, or null for every supported platform. Always present in responses; optional so clients built before it existed still type-check. */
                             platform?: ("instagram" | "tiktok" | "facebook" | "whatsapp") | null;
                             /** @enum {string} */
@@ -7920,7 +8925,7 @@ export interface operations {
                      * @default comment.created
                      * @enum {string}
                      */
-                    type?: "comment.created" | "message.postback" | "message.created";
+                    type?: "comment.created" | "message.postback" | "message.created" | "message.status" | "message.echo" | "message.deleted" | "message.reaction";
                     /**
                      * @default tiktok
                      * @enum {string}
@@ -11019,7 +12024,7 @@ export interface operations {
                         body?: string;
                         description?: string;
                         /** @enum {string} */
-                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON";
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
                         /** Format: uri */
                         linkUrl?: string;
                     } | {
@@ -11043,7 +12048,7 @@ export interface operations {
                         body?: string;
                         description?: string;
                         /** @enum {string} */
-                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON";
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
                         /** Format: uri */
                         linkUrl?: string;
                     } | {
@@ -11053,7 +12058,7 @@ export interface operations {
                         /** Format: uri */
                         linkUrl?: string;
                         /** @enum {string} */
-                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON";
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
                         cards: {
                             image: {
                                 uploadId: string;
@@ -11066,7 +12071,7 @@ export interface operations {
                             /** Format: uri */
                             linkUrl?: string;
                             /** @enum {string} */
-                            callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON";
+                            callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
                         }[];
                     };
                     instagramAccountId?: string;
@@ -11298,7 +12303,9 @@ export interface operations {
                             /** @enum {string} */
                             result: "valid" | "skipped";
                             reason?: string;
+                            videoId?: string;
                         }[];
+                        videoId?: string | null;
                     };
                 };
             };
@@ -12348,6 +13355,8 @@ export interface operations {
                 /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
                 platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
                 adAccountId: string;
+                /** @description `true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. Use it right after connecting an Instagram account to the ad account in Meta Business Settings. */
+                refresh?: "true" | "false";
             };
             header?: never;
             path?: never;
