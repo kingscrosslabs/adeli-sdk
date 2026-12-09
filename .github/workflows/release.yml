@@ -1,13 +1,18 @@
 name: Release SDK
 
-# One click: Actions → Release SDK → Run workflow (from main). Three jobs run in order:
+# Runs on every push to main, and releases only when main holds at least one valid pending
+# changeset (a PR merged with a .changeset/*.md file). Pushes with none skip quietly.
+# It can still be run by hand: Actions → Release SDK → Run workflow (from main).
 #
+# 0. detect: validate the pending changesets and decide whether there is anything to release.
 # 1. prepare: turn the pending changesets into the next version and run every check.
 #    Only if all of them pass, commit the bump to main and tag it vX.Y.Z (one atomic push).
 # 2. build: check out the tag, prove it is exactly that version bump on top of the
 #    commit this run started from, and pack the tarball.
 # 3. publish: publish that tarball to npm with provenance.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -15,8 +20,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  detect:
+    name: Find pending changesets
+    permissions:
+      contents: read
+    outputs:
+      release: ${{ steps.status.outputs.release }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run Release SDK from main (got ${GITHUB_REF})."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.22.1'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # changeset status parses every .changeset/*.md, so a malformed changeset (bad frontmatter,
+      # unknown package, invalid bump type) fails here, before anything is bumped or pushed.
+      - name: Validate changesets
+        id: status
+        run: |
+          set -euo pipefail
+          npx changeset status --output "$RUNNER_TEMP/changeset-status.json"
+          release="$(node -e '
+            const s = require(process.argv[1]);
+            const r = s.releases.filter(x => x.type !== "none");
+            for (const x of r) console.error(`${x.name}: ${x.oldVersion} -> ${x.newVersion} (${x.type})`);
+            console.log(r.length > 0 ? "true" : "false");
+          ' "$RUNNER_TEMP/changeset-status.json")"
+          if [ "$release" != "true" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+              echo "::error::No changesets to release. Add one in a PR with: npx changeset"
+              exit 1
+            fi
+            echo "No pending changesets on main. Nothing to release."
+          fi
+          echo "release=${release}" >> "$GITHUB_OUTPUT"
+
   prepare:
     name: Bump, check and tag
+    needs: detect
+    if: needs.detect.outputs.release == 'true'
     permissions:
       contents: write
     outputs:

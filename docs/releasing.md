@@ -1,6 +1,6 @@
 # Releasing `@adeli/sdk`
 
-Releasing is one click: **Release SDK** bumps the version, runs every check, tags the release and publishes it to npm.
+Releasing is automatic: when a PR with a changeset merges to `main`, **Release SDK** bumps the version, runs every check, tags the release and publishes it to npm. It can also be run by hand.
 
 > **Never run `npm publish` locally or with a token.** Every release after `0.1.0` goes through Release SDK, which publishes with npm trusted publishing (OIDC) and provenance.
 
@@ -16,13 +16,17 @@ Pick `patch`, `minor` or `major` and write one line for the changelog. Commit th
 
 ## Release
 
-**Actions → Release SDK → Run workflow** (from `main`), or:
+Merge the PR. Release SDK runs on every push to `main` and releases whenever `main` holds a valid pending changeset; a push with none skips quietly. Several changesets merged before a run starts go out together in one release.
+
+To run it by hand (for example to retry after a fix), use **Actions → Release SDK → Run workflow** (from `main`), or:
 
 ```sh
 gh workflow run release.yml --ref main
 ```
 
-That's it. The run has three jobs, one after another:
+A manual run with no pending changesets fails instead of skipping.
+
+The run first validates the changesets (`npx changeset status`): a malformed changeset fails the run before anything is bumped. Then three jobs run, one after another:
 
 1. **Bump, check and tag.** It turns the pending changesets into the next version (`package.json`, `CHANGELOG.md`, lockfile) and runs every check: generation drift, contract, lint, typecheck, tests, audit, build and package checks. **Only if all of them pass** does it commit **chore(release): X.Y.Z** to `main` and tag it `vX.Y.Z`, in one atomic push. If anything fails, nothing is pushed. It also stops if there are no changesets, or if the version is already tagged or on npm.
 2. **Build tarball from the tag.** It checks out `vX.Y.Z`, verifies it is exactly the version bump on top of the commit the run started from (only `package.json`, `package-lock.json`, `CHANGELOG.md` and consumed changesets may change), and packs the tarball.
