@@ -93,10 +93,10 @@ An agent with no Adeli account can create a workspace itself. `Adeli.createAgent
 import { Adeli } from '@adeli/sdk';
 
 const { data, client } = await Adeli.createAgentSignup({
-  body: { termsAccepted: true, agentName: 'My agent', contactEmail: 'user@example.com' },
+  body: { agentName: 'My agent', contactEmail: 'user@example.com' },
 });
 // Store data.apiKey: it is shown once. Give data.claim.url to your user;
-// whoever opens it and signs in owns the workspace, and the key keeps working.
+// whoever opens it, accepts the Terms and signs in owns the workspace, and the key keeps working.
 const { data: claim } = await client.agentSignup.getAgentSignup();
 ```
 

@@ -110,20 +110,20 @@
                     "format": "uri"
                   }
                 },
-                "required": [
-                  "termsAccepted"
-                ],
                 "additionalProperties": false
               },
               "examples": {
                 "default": {
                   "summary": "Sign up with the user's email",
                   "value": {
-                    "termsAccepted": true,
                     "contactEmail": "sam@acme.com",
                     "agentName": "Sam's coding agent",
                     "clientId": "https://agent.example/oauth/client.json"
                   }
+                },
+                "minimal": {
+                  "summary": "Sign up with nothing",
+                  "value": {}
                 }
               }
             }

@@ -1879,7 +1879,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @constant */
-                    termsAccepted: true;
+                    termsAccepted?: true;
                     /** Format: email */
                     contactEmail?: string;
                     agentName?: string;
