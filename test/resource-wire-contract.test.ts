@@ -175,7 +175,7 @@ test('all 89 registered operations preserve exact wire requests and response env
   const client = new Adeli({ apiKey: key, baseURL, fetch: clientFetch });
   const cases: WireCase[] = [
     { id: 'getMe', call: (o) => client.getMe({ query: { profileId: id } }, o), method: 'GET', path: '/api/v1/me', query: `profileId=${id}`, status: 200, response: wireResponse('getMe') },
-    { id: 'createAgentSignup', call: (o) => Adeli.createAgentSignup({ body: { termsAccepted: true, agentName: 'Agent' } }, { ...o, baseURL, fetch: clientFetch }), method: 'POST', path: '/api/v1/agent-signups', body: jsonBody({ termsAccepted: true, agentName: 'Agent' }), status: 201, response: wireResponse('createAgentSignup'), anonymous: true },
+    { id: 'createAgentSignup', call: (o) => Adeli.createAgentSignup({ body: { agentName: 'Agent' } }, { ...o, baseURL, fetch: clientFetch }), method: 'POST', path: '/api/v1/agent-signups', body: jsonBody({ agentName: 'Agent' }), status: 201, response: wireResponse('createAgentSignup'), anonymous: true },
     { id: 'getAgentSignup', call: (o) => client.agentSignup.getAgentSignup({}, o), method: 'GET', path: '/api/v1/agent-signup', status: 200, response: wireResponse('getAgentSignup') },
     { id: 'updateAgentSignup', call: (o) => client.agentSignup.updateAgentSignup({ body: { contactEmail: 'owner@example.com' } }, o), method: 'PUT', path: '/api/v1/agent-signup', body: jsonBody({ contactEmail: 'owner@example.com' }), status: 200, response: wireResponse('updateAgentSignup') },
     { id: 'listProfiles', call: (o) => client.profiles.listProfiles({}, o), method: 'GET', path: '/api/v1/profiles', status: 200, response: wireResponse('listProfiles') },
@@ -399,7 +399,7 @@ test('createAgentSignup sends no API key and returns a client that uses the new 
   const previous = process.env.ADELI_API_KEY;
   process.env.ADELI_API_KEY = 'ambient-key';
   try {
-    const result = await Adeli.createAgentSignup({ body: { termsAccepted: true } }, { baseURL, fetch: fetchImpl, maxRetries: 3 });
+    const result = await Adeli.createAgentSignup({ body: {} }, { baseURL, fetch: fetchImpl, maxRetries: 3 });
     expect(result.data.apiKey).toBe('ade_new_key');
     await result.client.agentSignup.getAgentSignup();
   } finally {

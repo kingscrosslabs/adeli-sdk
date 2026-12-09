@@ -110,20 +110,20 @@
                     "format": "uri"
                   }
                 },
-                "required": [
-                  "termsAccepted"
-                ],
                 "additionalProperties": false
               },
               "examples": {
                 "default": {
                   "summary": "Sign up with the user's email",
                   "value": {
-                    "termsAccepted": true,
                     "contactEmail": "sam@acme.com",
                     "agentName": "Sam's coding agent",
                     "clientId": "https://agent.example/oauth/client.json"
                   }
+                },
+                "minimal": {
+                  "summary": "Sign up with nothing",
+                  "value": {}
                 }
               }
             }
@@ -14014,6 +14014,13 @@
                           },
                           "editable": {
                             "type": "boolean"
+                          },
+                          "mediaProductType": {
+                            "description": "What kind of post this is. Instagram: Meta's media_product_type (FEED, REELS, STORY or AD; new values may appear). Facebook: AD for a post made for an ad and never published to the Page, FEED for a published post. Null when unknown; absent for TikTok and YouTube.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
                           }
                         },
                         "required": [
@@ -14025,6 +14032,76 @@
                           "commentsCount"
                         ]
                       }
+                    },
+                    "post": {
+                      "description": "The post the comments belong to (postId), with its details, whether or not it is in posts. posts lists only the account's newest posts, so a post passed as postId, such as an ad, may appear only here. Null when there is no post.",
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "caption": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "thumbnailUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "permalink": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "publishedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "commentsCount": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "editable": {
+                              "type": "boolean"
+                            },
+                            "mediaProductType": {
+                              "description": "What kind of post this is. Instagram: Meta's media_product_type (FEED, REELS, STORY or AD; new values may appear). Facebook: AD for a post made for an ad and never published to the Page, FEED for a published post. Null when unknown; absent for TikTok and YouTube.",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "caption",
+                            "thumbnailUrl",
+                            "permalink",
+                            "publishedAt",
+                            "commentsCount"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "comments": {
                       "type": "array",
