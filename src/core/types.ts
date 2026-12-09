@@ -56,6 +56,8 @@ export interface OperationMetadata {
   readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly path: string;
   readonly retry: RetryClass;
+  /** `none` sends no `Authorization` header: the one such operation is `createAgentSignup`. */
+  readonly auth?: 'none';
   /** Operation-level fallback (for example, uploads); explicit call/client timeouts take precedence. */
   readonly defaultTimeoutMs?: number;
 }

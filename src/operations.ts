@@ -3,6 +3,10 @@ import type { OperationMetadata } from './core/types.js';
 /** Metadata mirrors every public route in the pinned OpenAPI document. Retry policy is deliberately conservative for provider writes and billed reads. */
 export const operations = {
   getMe: { operationId: 'getMe', method: 'GET', path: '/me', retry: 'safe-read' },
+  // Creates a workspace and counts against the network's daily sign-up limit, so it is never retried.
+  createAgentSignup: { operationId: 'createAgentSignup', method: 'POST', path: '/agent-signups', retry: 'never', auth: 'none' },
+  getAgentSignup: { operationId: 'getAgentSignup', method: 'GET', path: '/agent-signup', retry: 'safe-read' },
+  updateAgentSignup: { operationId: 'updateAgentSignup', method: 'PUT', path: '/agent-signup', retry: 'never' },
   listProfiles: { operationId: 'listProfiles', method: 'GET', path: '/profiles', retry: 'safe-read' },
   createProfile: { operationId: 'createProfile', method: 'POST', path: '/profiles', retry: 'profile-create' },
   getProfile: { operationId: 'getProfile', method: 'GET', path: '/profiles/{profileId}', retry: 'safe-read' },

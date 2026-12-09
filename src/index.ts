@@ -1,5 +1,6 @@
 export { Adeli } from './client.js';
-export type { GetMeQuery, Identity } from './client.js';
+export type { AgentSignupOptions, AgentSignupResult, GetMeQuery, Identity } from './client.js';
+export type { AgentSignup, AgentSignupClaim, AgentSignupStatus, CreateAgentSignupBody, UpdateAgentSignupBody, UpdatedAgentSignup } from './resources/agent-signup.js';
 export { AdeliError, AdeliApiError, AuthenticationError, CancellationError, ConfigurationError, MalformedResponseError, NetworkError, PermissionRequiredError, RateLimitError, RedirectError, TimeoutError, ValidationError, isAdeliApiError, isPermissionRequiredDetails } from './core/errors.js';
 export type { PermissionRequiredDetails } from './core/errors.js';
 export type { ApiKey, ApiKeyResolver, ApiResponse, ClientOptions, OperationMetadata, OperationOptions, RequestOptions } from './core/types.js';

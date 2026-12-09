@@ -5,12 +5,15 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `04c98213be32a987067f8917f357fbdc17e57ff3e43622ee9607a1e0d3d7431b`
+- Candidate OpenAPI SHA-256: `b671537ab4eaf7a1bc7d98eea7f28b968935b009e5b094f23b049ef8d6edadbd`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
 | --- | --- | --- | --- | --- |
 | Adeli | `getMe(args: { readonly query?: GetMeQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<Identity>>` | GET | `/me` | [api/me](https://www.tryadeli.com/docs/api/me) |
+| Adeli | `createAgentSignup(args: { readonly body: CreateAgentSignupBody }, options: AgentSignupOptions = {}): Promise<AgentSignupResult>` | POST | `/agent-signups` | [api/agent-signups/create-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/create-agent-signup) |
+| agent-signup | `getAgentSignup(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<AgentSignupStatus>>` | GET | `/agent-signup` | [api/agent-signups/get-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/get-agent-signup) |
+| agent-signup | `updateAgentSignup(args: { readonly body: UpdateAgentSignupBody }, options: RequestOptions = {}): Promise<ApiResponse<UpdatedAgentSignup>>` | PUT | `/agent-signup` | [api/agent-signups/update-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/update-agent-signup) |
 | profiles | `listProfiles(_args: EmptyArgs = {}, options: RequestOptions = {}): Promise<ApiResponse<ListProfilesResponse>>` | GET | `/profiles` | [api/profiles/list-profiles](https://www.tryadeli.com/docs/api/profiles/list-profiles) |
 | profiles | `createProfile(args: { readonly body: CreateProfileBody }, options: RequestOptions & { readonly idempotencyKey?: string } = {}): Promise<ApiResponse<Profile>>` | POST | `/profiles` | [api/profiles/create-profile](https://www.tryadeli.com/docs/api/profiles/create-profile) |
 | profiles | `getProfile(args: { readonly path: ProfilePath }, options: RequestOptions = {}): Promise<ApiResponse<Profile>>` | GET | `/profiles/{profileId}` | [api/profiles/get-profile](https://www.tryadeli.com/docs/api/profiles/get-profile) |
