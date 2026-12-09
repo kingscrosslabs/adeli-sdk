@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Sign up as an agent
-         * @description Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted after 30 days. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 5 workspaces in 24 hours.
+         * @description Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.
          */
         post: operations["createAgentSignup"];
         delete?: never;
@@ -1871,7 +1871,10 @@ export interface operations {
     createAgentSignup: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Optional; use a random UUID. Sending again with the same key and body within 24 hours returns the first response, with the same `apiKey` and claim link, as 200: no second workspace is made, nothing is emailed again, and it does not count against the limit. The same key with a different body, or after the workspace was claimed, is 409 idempotency_conflict. */
+                "Idempotency-Key"?: string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1913,7 +1916,7 @@ export interface operations {
                             expiresAt: string;
                             /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                             contactEmail: string | null;
-                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
                             emailed?: boolean;
                         };
                         limits: {
@@ -1939,7 +1942,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiError"];
                 };
             };
-            /** @description This network has created 5 workspaces in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can create another */
+            /** @description This network has created 30 workspaces in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can create another */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -1995,7 +1998,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                         contactEmail: string | null;
-                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
                         emailed?: boolean;
                     } | {
                         /** @constant */
@@ -2075,7 +2078,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                         contactEmail: string | null;
-                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
                         emailed?: boolean;
                     };
                 };
@@ -2181,7 +2184,7 @@ export interface operations {
                             expiresAt: string;
                             /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                             contactEmail: string | null;
-                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
                             emailed?: boolean;
                         };
                         /** Format: uri */
