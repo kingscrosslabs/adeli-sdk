@@ -76,6 +76,13 @@ export interface InstagramCommentCreatedEvent extends WebhookEventEnvelope {
     readonly from: { readonly id: string | null; readonly username: string | null };
     /** True when the connected account wrote the comment itself. */
     readonly isSelf: boolean;
+    /**
+     * The kind of post commented on. Instagram: Meta's `media_product_type`, `FEED`, `REELS`,
+     * `STORY` or `AD` (new values may appear). Facebook: `AD` for a post made for an ad and
+     * never published to the Page, `FEED` for a published post. Null when the platform did not
+     * say, and always null on TikTok.
+     */
+    readonly mediaProductType: string | null;
   };
 }
 
@@ -92,6 +99,13 @@ export interface TikTokCommentCreatedEvent extends WebhookEventEnvelope {
     readonly from: { readonly id: string | null; readonly username: string | null; readonly displayName: string | null };
     /** True when the connected account wrote the comment itself. */
     readonly isSelf: boolean;
+    /**
+     * The kind of post commented on. Instagram: Meta's `media_product_type`, `FEED`, `REELS`,
+     * `STORY` or `AD` (new values may appear). Facebook: `AD` for a post made for an ad and
+     * never published to the Page, `FEED` for a published post. Null when the platform did not
+     * say, and always null on TikTok.
+     */
+    readonly mediaProductType: string | null;
   };
 }
 
@@ -108,6 +122,13 @@ export interface FacebookCommentCreatedEvent extends WebhookEventEnvelope {
     readonly from: { readonly id: string | null; readonly username: string | null; readonly name: string | null } | null;
     /** True when the Page wrote the comment itself. */
     readonly isSelf: boolean;
+    /**
+     * The kind of post commented on. Instagram: Meta's `media_product_type`, `FEED`, `REELS`,
+     * `STORY` or `AD` (new values may appear). Facebook: `AD` for a post made for an ad and
+     * never published to the Page, `FEED` for a published post. Null when the platform did not
+     * say, and always null on TikTok.
+     */
+    readonly mediaProductType: string | null;
   };
 }
 
@@ -434,6 +455,7 @@ export function parseWebhookEvent(payload: WebhookPayload): WebhookEvent {
         displayName: requireNullableString(from, 'displayName', 'data.from'),
       },
       isSelf: data.isSelf,
+      mediaProductType: optionalNullableString(data, 'mediaProductType', 'data'),
     } };
   }
   if (platform === 'instagram' && type === 'comment.created') {
@@ -448,6 +470,7 @@ export function parseWebhookEvent(payload: WebhookPayload): WebhookEvent {
       text: requireString(data, 'text', 'data'),
       from: { id: requireNullableString(from, 'id', 'data.from'), username: requireNullableString(from, 'username', 'data.from') },
       isSelf: data.isSelf,
+      mediaProductType: optionalNullableString(data, 'mediaProductType', 'data'),
     } };
   }
   if (platform === 'facebook' && type === 'comment.created') {
@@ -466,6 +489,7 @@ export function parseWebhookEvent(payload: WebhookPayload): WebhookEvent {
         name: optionalNullableString(from, 'name', 'data.from'),
       },
       isSelf: data.isSelf,
+      mediaProductType: optionalNullableString(data, 'mediaProductType', 'data'),
     } };
   }
   if (type === 'message.postback' && MESSAGE_POSTBACK_PLATFORMS.includes(platform)) {

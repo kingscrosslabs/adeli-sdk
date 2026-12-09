@@ -56,7 +56,7 @@ describe('verifyWebhookSignature', () => {
 });
 
 const envelope = { id: 'evt_0123456789abcdef0123456789abcdef', createdAt: '2026-10-27T12:00:00.000Z', profileId: 'profile-1', platform: 'instagram', accountId: 'account-1' };
-const commentData = { commentId: 'comment-1', mediaId: 'media-1', parentId: null, text: 'guide please', from: { id: 'igsid-1', username: 'person' }, isSelf: false };
+const commentData = { commentId: 'comment-1', mediaId: 'media-1', parentId: null, text: 'guide please', from: { id: 'igsid-1', username: 'person' }, isSelf: false, mediaProductType: 'FEED' };
 const postbackData = { senderId: 'igsid-1', payload: 'send_link', title: 'Send it', messageId: null };
 
 describe('parseWebhookEvent', () => {
@@ -69,8 +69,18 @@ describe('parseWebhookEvent', () => {
     expect(postback).toEqual({ ...envelope, test: false, type: 'message.postback', data: postbackData });
   });
 
+  it("reads a comment's post kind, and null from an API that predates it", () => {
+    const ad = parseWebhookEvent(JSON.stringify({ ...envelope, type: 'comment.created', data: { ...commentData, mediaProductType: 'AD' } }));
+    if (ad.type !== 'comment.created') throw new Error('expected a comment.created');
+    expect(ad.data.mediaProductType).toBe('AD');
+    const older: Record<string, unknown> = { ...commentData };
+    delete older.mediaProductType;
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'comment.created', data: older }))).toMatchObject({ data: { mediaProductType: null } });
+    expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'comment.created', data: { ...commentData, mediaProductType: 7 } }))).toThrow(MalformedResponseError);
+  });
+
   it('types a TikTok comment.created, with the commenter display name', () => {
-    const tiktokData = { commentId: '7400000000000000001', mediaId: '7400000000000000000', parentId: null, text: 'love this', from: { id: 'tt-user-1', username: 'person', displayName: 'A Person' }, isSelf: false };
+    const tiktokData = { commentId: '7400000000000000001', mediaId: '7400000000000000000', parentId: null, text: 'love this', from: { id: 'tt-user-1', username: 'person', displayName: 'A Person' }, isSelf: false, mediaProductType: null };
     const event = parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'tiktok', type: 'comment.created', data: tiktokData }));
     expect(event).toEqual({ ...envelope, test: false, platform: 'tiktok', type: 'comment.created', data: tiktokData });
     if (event.type !== 'comment.created' || event.platform !== 'tiktok') throw new Error('expected a TikTok comment.created');
@@ -139,7 +149,7 @@ describe('parseWebhookEvent', () => {
   });
 
   it('types a Facebook comment.created and message.postback', () => {
-    const data = { commentId: '123_456', mediaId: '123_789', parentId: null, text: 'Price?', from: { id: 'psid-1', username: null, name: 'Sam' }, isSelf: false };
+    const data = { commentId: '123_456', mediaId: '123_789', parentId: null, text: 'Price?', from: { id: 'psid-1', username: null, name: 'Sam' }, isSelf: false, mediaProductType: 'AD' };
     const comment = parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'facebook', type: 'comment.created', data }));
     expect(comment).toEqual({ ...envelope, test: false, platform: 'facebook', type: 'comment.created', data });
     if (comment.type !== 'comment.created' || comment.platform !== 'facebook') throw new Error('expected a Facebook comment.created');
