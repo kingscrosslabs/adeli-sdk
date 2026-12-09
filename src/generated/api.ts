@@ -1916,7 +1916,7 @@ export interface operations {
                             expiresAt: string;
                             /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                             contactEmail: string | null;
-                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
                             emailed?: boolean;
                         };
                         limits: {
@@ -1998,7 +1998,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                         contactEmail: string | null;
-                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
                         emailed?: boolean;
                     } | {
                         /** @constant */
@@ -2078,7 +2078,7 @@ export interface operations {
                         expiresAt: string;
                         /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                         contactEmail: string | null;
-                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
                         emailed?: boolean;
                     };
                 };
@@ -2184,7 +2184,7 @@ export interface operations {
                             expiresAt: string;
                             /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
                             contactEmail: string | null;
-                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay. */
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
                             emailed?: boolean;
                         };
                         /** Format: uri */

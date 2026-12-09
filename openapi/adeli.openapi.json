@@ -194,7 +194,7 @@
                           ]
                         },
                         "emailed": {
-                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay.",
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
                           "type": "boolean"
                         }
                       },
@@ -293,7 +293,7 @@
                       "claim": {
                         "status": "unclaimed",
                         "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                        "expiresAt": "2026-12-16T09:00:00.000Z",
+                        "expiresAt": "2027-01-08T09:00:00.000Z",
                         "contactEmail": "sam@acme.com",
                         "emailed": true
                       },
@@ -407,7 +407,7 @@
                           ]
                         },
                         "emailed": {
-                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay.",
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
                           "type": "boolean"
                         }
                       },
@@ -438,7 +438,7 @@
                     "value": {
                       "status": "unclaimed",
                       "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                      "expiresAt": "2026-12-16T09:00:00.000Z",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
                       "contactEmail": null
                     }
                   }
@@ -563,7 +563,7 @@
                       ]
                     },
                     "emailed": {
-                      "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay.",
+                      "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
                       "type": "boolean"
                     }
                   },
@@ -580,7 +580,7 @@
                     "value": {
                       "status": "unclaimed",
                       "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                      "expiresAt": "2026-12-16T09:00:00.000Z",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
                       "contactEmail": "sam@acme.com",
                       "emailed": true
                     }
@@ -808,7 +808,7 @@
                           ]
                         },
                         "emailed": {
-                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only, not on an idempotent replay.",
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
                           "type": "boolean"
                         }
                       },
