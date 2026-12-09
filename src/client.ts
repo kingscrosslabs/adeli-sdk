@@ -29,8 +29,12 @@ export interface Identity {
   readonly docs: string;
 }
 export interface GetMeQuery { readonly profileId?: string; }
-/** Client options for `Adeli.createAgentSignup`, which needs no API key, plus per-call options. */
-export type AgentSignupOptions = Omit<ClientOptions, 'apiKey'> & RequestOptions;
+/**
+ * Client options for `Adeli.createAgentSignup`, which needs no API key, plus per-call options.
+ * `idempotencyKey` (a random UUID) makes a retry safe: the same key and body within 24 hours
+ * return the first sign-up, with the same API key, instead of creating another.
+ */
+export type AgentSignupOptions = Omit<ClientOptions, 'apiKey'> & RequestOptions & { readonly idempotencyKey?: string };
 /** The sign-up response, plus a client already configured with the new workspace's API key. */
 export interface AgentSignupResult extends ApiResponse<AgentSignup> {
   readonly client: Adeli;
@@ -67,12 +71,13 @@ export class Adeli {
    * Signs an agent up with no account and no API key: creates a Free workspace and returns its API
    * key (shown once) and a claim link to give your user. `client` is ready to use with that key.
    * Pass `contactEmail` if your user gave you one; it is used only to send them the claim link and one
-   * reminder. Each network can create 5 workspaces in 24 hours (429 `agent_signup_limit`). Never retried.
+   * reminder. Each network can create 30 workspaces in 24 hours (429 `agent_signup_limit`). Never retried
+   * automatically: to retry after a lost response, call again with the same `idempotencyKey`.
    */
   static async createAgentSignup(args: { readonly body: CreateAgentSignupBody }, options: AgentSignupOptions = {}): Promise<AgentSignupResult> {
-    const { signal, ...clientOptions } = options;
+    const { signal, idempotencyKey, ...clientOptions } = options;
     const transport = new Transport(resolveConfig(clientOptions, 'anonymous'));
-    const response = await transport.request<AgentSignup>({ operation: operations.createAgentSignup, body: args.body, signal, timeoutMs: options.timeoutMs });
+    const response = await transport.request<AgentSignup>({ operation: operations.createAgentSignup, body: args.body, idempotencyKey, signal, timeoutMs: options.timeoutMs });
     return { ...response, client: new Adeli({ ...clientOptions, apiKey: response.data.apiKey }) };
   }
   /** Do not serialize client internals or its API key. */
