@@ -28,6 +28,10 @@
   ],
   "tags": [
     {
+      "name": "Agent sign-up",
+      "description": "An AI agent can create a workspace and get an API key with one unauthenticated request, then hand its user a link to claim it. See https://www.tryadeli.com/docs/agent-signup"
+    },
+    {
       "name": "API key",
       "description": "Check that a key works and see what it can reach."
     },
@@ -69,6 +73,562 @@
     }
   ],
   "paths": {
+    "/api/v1/agent-signups": {
+      "post": {
+        "operationId": "createAgentSignup",
+        "summary": "Sign up as an agent",
+        "description": "Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted after 30 days. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 5 workspaces in 24 hours.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "termsAccepted": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "contactEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "agentName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "clientId": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "termsAccepted"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Sign up with the user's email",
+                  "value": {
+                    "termsAccepted": true,
+                    "contactEmail": "sam@acme.com",
+                    "agentName": "Sam's coding agent",
+                    "clientId": "https://agent.example/oauth/client.json"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "apiKey": {
+                      "type": "string",
+                      "description": "The workspace's API key, shown once. Works on /api/v1 and /mcp."
+                    },
+                    "organizationId": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "claim": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unclaimed"
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                        },
+                        "contactEmail": {
+                          "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "emailed": {
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "url",
+                        "expiresAt",
+                        "contactEmail"
+                      ]
+                    },
+                    "limits": {
+                      "type": "object",
+                      "properties": {
+                        "plan": {
+                          "type": "string",
+                          "const": "free"
+                        },
+                        "profiles": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "posts": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "comments": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "messages": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "plan",
+                        "profiles",
+                        "posts",
+                        "comments",
+                        "messages"
+                      ]
+                    },
+                    "nextSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "docs": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "apiKey",
+                    "organizationId",
+                    "profileId",
+                    "claim",
+                    "limits",
+                    "nextSteps",
+                    "docs"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "apiKey": "rk_live_example_key_shown_once",
+                      "organizationId": "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
+                      "profileId": "00000000-0000-4000-8000-000000000001",
+                      "claim": {
+                        "status": "unclaimed",
+                        "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                        "expiresAt": "2027-01-08T09:00:00.000Z",
+                        "contactEmail": "sam@acme.com",
+                        "emailed": true
+                      },
+                      "limits": {
+                        "plan": "free",
+                        "profiles": 2,
+                        "posts": 10,
+                        "comments": 100,
+                        "messages": 100
+                      },
+                      "nextSteps": [
+                        "Store apiKey securely; it is not shown again.",
+                        "Give claim.url to your user so they own this workspace. It expires at claim.expiresAt.",
+                        "Call GET /api/v1/me to check the key, then POST /api/v1/profiles/{profileId}/connect to connect a social account."
+                      ],
+                      "docs": "https://www.tryadeli.com/docs/agent-signup"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This network has created 5 workspaces in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can create another",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Agent sign-up is turned off right now (`agent_signup_unavailable`); a person can still sign up at https://app.tryadeli.com/sign-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-signup": {
+      "get": {
+        "operationId": "getAgentSignup",
+        "summary": "Check the workspace's claim",
+        "description": "The claim on a workspace made with `createAgentSignup`: its link, expiry and contact email while unclaimed, or `{ \"status\": \"claimed\" }` once a person owns it. A workspace a person made answers 404 not_found.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unclaimed"
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                        },
+                        "contactEmail": {
+                          "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "emailed": {
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "url",
+                        "expiresAt",
+                        "contactEmail"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "claimed"
+                        }
+                      },
+                      "required": [
+                        "status"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "status": "unclaimed",
+                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
+                      "contactEmail": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAgentSignup",
+        "summary": "Set the contact email",
+        "description": "Sets or replaces the contact email of an unclaimed agent-made workspace and emails it the claim link. The address is used only to send your user the claim link and one reminder before the workspace expires. A claimed workspace answers 409 already_claimed; a workspace a person made answers 404 not_found.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contactEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "contactEmail"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Add the user's email after sign-up",
+                  "value": {
+                    "contactEmail": "sam@acme.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unclaimed"
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                    },
+                    "contactEmail": {
+                      "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "emailed": {
+                      "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "url",
+                    "expiresAt",
+                    "contactEmail"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "status": "unclaimed",
+                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
+                      "contactEmail": "sam@acme.com",
+                      "emailed": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -200,6 +760,51 @@
                           "username"
                         ]
                       }
+                    },
+                    "claim": {
+                      "description": "Present only while an agent-created workspace is unclaimed.",
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unclaimed"
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                        },
+                        "contactEmail": {
+                          "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "emailed": {
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "url",
+                        "expiresAt",
+                        "contactEmail"
+                      ]
                     },
                     "docs": {
                       "type": "string",

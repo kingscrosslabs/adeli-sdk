@@ -3,6 +3,9 @@
   "baseUrl": "https://www.tryadeli.com",
   "operations": {
     "getMe": [{"method":"GET","path":"/api/v1/me","href":"/docs/api/me"}],
+    "createAgentSignup": [{"method":"POST","path":"/api/v1/agent-signups","href":"/docs/api/agent-signups/create-agent-signup"}],
+    "getAgentSignup": [{"method":"GET","path":"/api/v1/agent-signup","href":"/docs/api/agent-signups/get-agent-signup"}],
+    "updateAgentSignup": [{"method":"PUT","path":"/api/v1/agent-signup","href":"/docs/api/agent-signups/update-agent-signup"}],
     "listProfiles": [{"method":"GET","path":"/api/v1/profiles","href":"/docs/api/profiles/list-profiles"}],
     "createProfile": [{"method":"POST","path":"/api/v1/profiles","href":"/docs/api/profiles/create-profile"}],
     "getProfile": [{"method":"GET","path":"/api/v1/profiles/{profileId}","href":"/docs/api/profiles/get-profile"}],

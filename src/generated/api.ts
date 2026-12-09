@@ -4,6 +4,50 @@
  */
 
 export interface paths {
+    "/api/v1/agent-signups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sign up as an agent
+         * @description Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted after 30 days. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 5 workspaces in 24 hours.
+         */
+        post: operations["createAgentSignup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/agent-signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Check the workspace's claim
+         * @description The claim on a workspace made with `createAgentSignup`: its link, expiry and contact email while unclaimed, or `{ "status": "claimed" }` once a person owns it. A workspace a person made answers 404 not_found.
+         */
+        get: operations["getAgentSignup"];
+        /**
+         * Set the contact email
+         * @description Sets or replaces the contact email of an unclaimed agent-made workspace and emails it the claim link. The address is used only to send your user the claim link and one reminder before the workspace expires. A claimed workspace answers 409 already_claimed; a workspace a person made answers 404 not_found.
+         */
+        put: operations["updateAgentSignup"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1824,6 +1868,265 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    createAgentSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @constant */
+                    termsAccepted: true;
+                    /** Format: email */
+                    contactEmail?: string;
+                    agentName?: string;
+                    /** Format: uri */
+                    clientId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The workspace's API key, shown once. Works on /api/v1 and /mcp. */
+                        apiKey: string;
+                        organizationId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        claim: {
+                            /** @constant */
+                            status: "unclaimed";
+                            /** @description The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation. */
+                            url: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the workspace, its keys and its connected accounts are deleted unless claimed.
+                             */
+                            expiresAt: string;
+                            /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
+                            contactEmail: string | null;
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                            emailed?: boolean;
+                        };
+                        limits: {
+                            /** @constant */
+                            plan: "free";
+                            profiles: number;
+                            posts: number | null;
+                            comments: number | null;
+                            messages: number | null;
+                        };
+                        nextSteps: string[];
+                        /** Format: uri */
+                        docs: string;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description This network has created 5 workspaces in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can create another */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Agent sign-up is turned off right now (`agent_signup_unavailable`); a person can still sign up at https://app.tryadeli.com/sign-in */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getAgentSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "unclaimed";
+                        /** @description The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation. */
+                        url: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the workspace, its keys and its connected accounts are deleted unless claimed.
+                         */
+                        expiresAt: string;
+                        /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
+                        contactEmail: string | null;
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                        emailed?: boolean;
+                    } | {
+                        /** @constant */
+                        status: "claimed";
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    updateAgentSignup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    contactEmail: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        status: "unclaimed";
+                        /** @description The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation. */
+                        url: string | null;
+                        /**
+                         * Format: date-time
+                         * @description When the workspace, its keys and its connected accounts are deleted unless claimed.
+                         */
+                        expiresAt: string;
+                        /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
+                        contactEmail: string | null;
+                        /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                        emailed?: boolean;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: {
@@ -1865,6 +2168,22 @@ export interface operations {
                             platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
                             username: string | null;
                         }[];
+                        /** @description Present only while an agent-created workspace is unclaimed. */
+                        claim?: {
+                            /** @constant */
+                            status: "unclaimed";
+                            /** @description The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation. */
+                            url: string | null;
+                            /**
+                             * Format: date-time
+                             * @description When the workspace, its keys and its connected accounts are deleted unless claimed.
+                             */
+                            expiresAt: string;
+                            /** @description Used only to send your user the claim link and one reminder before the workspace expires. */
+                            contactEmail: string | null;
+                            /** @description Whether the claim link was just emailed to contactEmail. Present on create and update only. */
+                            emailed?: boolean;
+                        };
                         /** Format: uri */
                         docs: string;
                     };

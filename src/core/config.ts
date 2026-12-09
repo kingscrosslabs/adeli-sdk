@@ -8,11 +8,16 @@ export interface ResolvedConfig { readonly apiKey: ApiKeySource; readonly baseUR
 const DEFAULT_BASE_URL = 'https://app.tryadeli.com';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
-export function resolveConfig(options: ClientOptions = {}): ResolvedConfig {
+/**
+ * `anonymous` resolves a configuration with no API key, for operations whose metadata sets `auth: 'none'`.
+ * Its key source throws, so an authenticated operation can never go out without a key.
+ */
+export function resolveConfig(options: ClientOptions = {}, mode: 'api-key' | 'anonymous' = 'api-key'): ResolvedConfig {
   if (typeof window !== 'undefined') throw new ConfigurationError('Adeli is a server-side SDK and cannot run in a browser');
   const option = options.apiKey ?? globalThis.process?.env?.ADELI_API_KEY;
   let apiKey: ApiKeySource;
-  if (typeof option === 'function') apiKey = apiKeyResolver(option);
+  if (mode === 'anonymous') apiKey = () => { throw new ConfigurationError('This client has no API key'); };
+  else if (typeof option === 'function') apiKey = apiKeyResolver(option);
   else {
     const key = validateApiKey(option, 'An Adeli API key is required (pass apiKey or set ADELI_API_KEY)');
     apiKey = () => key;

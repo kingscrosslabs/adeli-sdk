@@ -83,7 +83,24 @@ const { data } = await adeli.profiles.listProfiles();
 //      ^? { profiles: Profile[] }
 ```
 
-The client is grouped by resource: `profiles`, `accounts`, `posts`, `publications`, `comments`, `messages`, `analytics`, `ads`, `webhooks`, and `usage`.
+The client is grouped by resource: `profiles`, `accounts`, `posts`, `publications`, `comments`, `messages`, `analytics`, `ads`, `webhooks`, `usage`, and `agentSignup`.
+
+### Sign up as an agent
+
+An agent with no Adeli account can create a workspace itself. `Adeli.createAgentSignup` needs no API key and returns a client that already uses the new one:
+
+```ts
+import { Adeli } from '@adeli/sdk';
+
+const { data, client } = await Adeli.createAgentSignup({
+  body: { termsAccepted: true, agentName: 'My agent', contactEmail: 'user@example.com' },
+});
+// Store data.apiKey: it is shown once. Give data.claim.url to your user;
+// whoever opens it and signs in owns the workspace, and the key keeps working.
+const { data: claim } = await client.agentSignup.getAgentSignup();
+```
+
+Unclaimed workspaces are deleted after 30 days. `contactEmail` is optional and used only to send the claim link and one reminder; set it later with `client.agentSignup.updateAgentSignup({ body: { contactEmail } })`. Each network can create 5 workspaces in 24 hours, and the call is never retried. See [Agent sign-up](https://www.tryadeli.com/docs/agent-signup).
 
 ### Connect an account
 

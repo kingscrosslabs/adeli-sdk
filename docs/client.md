@@ -9,6 +9,10 @@ const client = new Adeli({ apiKey: process.env.ADELI_API_KEY });
 
 `apiKey` wins over `ADELI_API_KEY`. `baseURL` is an origin (not an origin plus `/api/v1`); production origins must use HTTPS, while HTTP is reserved for explicit local development. `timeoutMs` is a total local deadline and `maxRetries` is opt-in. Timer values must be positive, finite, and no greater than `2_147_483_647` milliseconds (about 24.8 days); larger values are rejected before a request rather than being clamped by Node. The default retry count is zero. With opt-in retries, audited safe reads, and profile and publication creation with a stable idempotency key, qualify. Daily quota exhaustion, permission/billing/semantic conflicts, and other known non-transient failures are never retried. `listPosts` is conservatively excluded because an X read can be billed; `getXUsage` is a safe read of Adeli's stored usage ledger and does not call X itself, so it is eligible for the ordinary transient-read policy.
 
+### Agent sign-up without a key
+
+`Adeli.createAgentSignup` is a static method because it is the one operation that sends no `Authorization` header. It takes the same client options except `apiKey` (an `ADELI_API_KEY` in the environment is ignored), plus `signal` and `timeoutMs` for the call. It returns the usual `{ data, status, headers }` and a `client` built from those options and the new workspace's key. It is never retried: each call creates a workspace and counts against the network's daily limit.
+
 ### Rotating keys with a resolver
 
 `apiKey` also accepts a function, typed `ApiKeyResolver` (`() => string | Promise<string>`), for keys that come from a secret store or rotate:

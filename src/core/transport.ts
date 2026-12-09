@@ -34,7 +34,8 @@ function buildURL(baseURL: string, template: string, path: PathParams | undefine
   return url;
 }
 
-function redact(value: unknown, secret: string): unknown {
+function redact(value: unknown, secret: string | undefined): unknown {
+  if (secret === undefined) return value;
   if (typeof value === 'string') return value.split(secret).join('[REDACTED]');
   if (Array.isArray(value)) return value.map((item) => redact(item, secret));
   if (value !== null && typeof value === 'object') {
@@ -192,9 +193,13 @@ export class Transport {
     const url = buildURL(this.config.baseURL, request.operation.path, request.path, request.query);
     // Resolved per attempt so a retry carries a rotated key; redaction below uses this exact value.
     // A static key resolves synchronously, so it adds no tick before fetch.
-    const resolved = this.config.apiKey();
-    const apiKey = typeof resolved === 'string' ? resolved : await abortable(resolved, signal);
-    const headers = new Headers({ authorization: `Bearer ${apiKey}`, accept: 'application/json' });
+    // An `auth: 'none'` operation sends no key, so there is nothing to resolve or redact.
+    let apiKey: string | undefined;
+    if (request.operation.auth !== 'none') {
+      const resolved = this.config.apiKey();
+      apiKey = typeof resolved === 'string' ? resolved : await abortable(resolved, signal);
+    }
+    const headers = new Headers(apiKey === undefined ? { accept: 'application/json' } : { authorization: `Bearer ${apiKey}`, accept: 'application/json' });
     let encodedBody: BodyInit | undefined;
     let duplex: 'half' | undefined;
     if (request.body !== undefined) {
