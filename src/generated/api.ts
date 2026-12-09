@@ -6928,7 +6928,21 @@ export interface operations {
                             publishedAt: string | null;
                             commentsCount: number | null;
                             editable?: boolean;
+                            /** @description What kind of post this is. Instagram: Meta's media_product_type (FEED, REELS, STORY or AD; new values may appear). Facebook: AD for a post made for an ad and never published to the Page, FEED for a published post. Null when unknown; absent for TikTok and YouTube. */
+                            mediaProductType?: string | null;
                         }[];
+                        /** @description The post the comments belong to (postId), with its details, whether or not it is in posts. posts lists only the account's newest posts, so a post passed as postId, such as an ad, may appear only here. Null when there is no post. */
+                        post?: {
+                            id: string;
+                            caption: string | null;
+                            thumbnailUrl: string | null;
+                            permalink: string | null;
+                            publishedAt: string | null;
+                            commentsCount: number | null;
+                            editable?: boolean;
+                            /** @description What kind of post this is. Instagram: Meta's media_product_type (FEED, REELS, STORY or AD; new values may appear). Facebook: AD for a post made for an ad and never published to the Page, FEED for a published post. Null when unknown; absent for TikTok and YouTube. */
+                            mediaProductType?: string | null;
+                        } | null;
                         comments: {
                             id: string;
                             mediaId: string;
