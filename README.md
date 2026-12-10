@@ -92,15 +92,16 @@ An agent with no Adeli account can create a workspace itself. `Adeli.createAgent
 ```ts
 import { Adeli } from '@adeli/sdk';
 
-const { data, client } = await Adeli.createAgentSignup({
-  body: { agentName: 'My agent', contactEmail: 'user@example.com' },
-});
+const { data, client } = await Adeli.createAgentSignup(
+  { body: { agentName: 'My agent', contactEmail: 'user@example.com' } },
+  { idempotencyKey: crypto.randomUUID() },
+);
 // Store data.apiKey: it is shown once. Give data.claim.url to your user;
 // whoever opens it, accepts the Terms and signs in owns the workspace, and the key keeps working.
 const { data: claim } = await client.agentSignup.getAgentSignup();
 ```
 
-Unclaimed workspaces are deleted after 30 days. `contactEmail` is optional and used only to send the claim link and one reminder; set it later with `client.agentSignup.updateAgentSignup({ body: { contactEmail } })`. Each network can create 5 workspaces in 24 hours, and the call is never retried. See [Agent sign-up](https://www.tryadeli.com/docs/agent-signup).
+Unclaimed workspaces are deleted 7 days after they were created. `contactEmail` is optional and used only to send the claim link and one reminder; set it later with `client.agentSignup.updateAgentSignup({ body: { contactEmail } })`. Each network can create 30 workspaces in 24 hours, and the call is never retried automatically. To retry after a lost response, call again with the same `idempotencyKey`: within 24 hours it returns the first sign-up, with the same API key (status 200), and the same key with a different body is 409 `idempotency_conflict`. See [Agent sign-up](https://www.tryadeli.com/docs/agent-signup).
 
 ### Connect an account
 

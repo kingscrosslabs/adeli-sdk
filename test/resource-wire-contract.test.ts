@@ -411,6 +411,16 @@ test('createAgentSignup sends no API key and returns a client that uses the new 
   ]);
 });
 
+test('createAgentSignup sends an Idempotency-Key when given one, and still never retries', async () => {
+  const seen: (string | null)[] = [];
+  const fetchImpl: typeof fetch = async (_input, init) => {
+    seen.push(new Headers(init?.headers).get('idempotency-key'));
+    return new Response(JSON.stringify({ error: { code: 'internal_error', message: 'boom' } }), { status: 502, headers: { 'content-type': 'application/json' } });
+  };
+  await expect(Adeli.createAgentSignup({ body: {} }, { baseURL, fetch: fetchImpl, maxRetries: 3, idempotencyKey: 'signup-key-1' })).rejects.toMatchObject({ status: 502 });
+  expect(seen).toEqual(['signup-key-1']);
+});
+
 test('createAgentSignup is never retried, even on a 429', async () => {
   let calls = 0;
   const fetchImpl: typeof fetch = async () => {
