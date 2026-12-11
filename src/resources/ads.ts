@@ -62,6 +62,19 @@ export type AdReachEstimateResponse = SuccessBody<'estimateAdReach'>;
 /** Meta Ads only: the Instagram accounts an ad account can run ads as. */
 export type AdInstagramAccountsQuery = JsonQuery<'listAdInstagramAccounts'>;
 export type AdInstagramAccountsResponse = SuccessBody<'listAdInstagramAccounts'>;
+/** Meta Ads only: an ad account's pixels (datasets), with when each last received an event. */
+export type AdPixelsQuery = JsonQuery<'listAdPixels'>;
+export type AdPixelsResponse = SuccessBody<'listAdPixels'>;
+export type AdPixel = AdPixelsResponse['pixels'][number];
+/** Meta Ads only: create a pixel (dataset) on an ad account. */
+export type CreateAdPixelQuery = JsonQuery<'createAdPixel'>;
+export type CreateAdPixelBody = JsonBody<'createAdPixel'>;
+export type CreateAdPixelResponse = SuccessBody<'createAdPixel'>;
+/** Meta Ads only: Conversions API events for a pixel. Hashed-class `userData` keys must already be SHA-256 hex. */
+export type SendAdEventsQuery = JsonQuery<'sendAdEvents'>;
+export type SendAdEventsBody = JsonBody<'sendAdEvents'>;
+export type AdConversionEvent = SendAdEventsBody['events'][number];
+export type SendAdEventsResponse = SuccessBody<'sendAdEvents'>;
 
 function requiredIdempotency(options: IdempotentOptions | undefined): string {
   const key = options?.idempotencyKey;
@@ -97,4 +110,9 @@ export class AdsResource {
   deleteAd(args: { readonly path: DeleteAdPath; readonly query: DeleteAdQuery }, options: RequestOptions = {}): Promise<ApiResponse<undefined>> { return this.transport.request({ operation: operations.deleteAd, path: args.path, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
   estimateAdReach(args: { readonly query?: EstimateAdReachQuery; readonly body: EstimateAdReachBody }, options: RequestOptions = {}): Promise<ApiResponse<AdReachEstimateResponse>> { return this.transport.request({ operation: operations.estimateAdReach, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
   listAdInstagramAccounts(args: { readonly query: AdInstagramAccountsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdInstagramAccountsResponse>> { return this.transport.request({ operation: operations.listAdInstagramAccounts, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  listAdPixels(args: { readonly query: AdPixelsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdPixelsResponse>> { return this.transport.request({ operation: operations.listAdPixels, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Creates a real pixel on the ad account. Never retried automatically. */
+  createAdPixel(args: { readonly query?: CreateAdPixelQuery; readonly body: CreateAdPixelBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateAdPixelResponse>> { return this.transport.request({ operation: operations.createAdPixel, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Forwards 1–1,000 events to Meta's Conversions API. Never retried automatically; pass `eventId` so Meta deduplicates a resend. */
+  sendAdEvents(args: { readonly query?: SendAdEventsQuery; readonly body: SendAdEventsBody }, options: RequestOptions = {}): Promise<ApiResponse<SendAdEventsResponse>> { return this.transport.request({ operation: operations.sendAdEvents, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
 }

@@ -1052,7 +1052,7 @@ export interface paths {
         };
         /**
          * List ad accounts
-         * @description Meta ad accounts (`act_<digits>`), TikTok advertisers (`<digits>`) or LinkedIn ad accounts (`<digits>`, with the member's `role`, `readOnly` and the `organizationUrn` whose posts they sponsor), depending on the account's network.
+         * @description Meta ad accounts (`act_<digits>`), TikTok advertisers (`<digits>`) or LinkedIn ad accounts (`<digits>`, with the member's `role`, `readOnly` and the `organizationUrn` whose posts they sponsor), depending on the account's network. `minDailyBudget` is the smallest daily budget the account accepts: on Meta in the currency's minor units, exactly as Meta returns it (100 is 1.00 USD), unlike the whole units budgets are sent in; on LinkedIn in whole units; on TikTok null.
          */
         get: operations["listAdAccounts"];
         put?: never;
@@ -1076,7 +1076,7 @@ export interface paths {
         };
         /**
          * Get an ad account
-         * @description Meta only. Served from a copy at most five minutes old.
+         * @description Meta only. Served from a copy at most five minutes old. `minDailyBudget` is the smallest daily budget the account accepts: on Meta in the currency's minor units, exactly as Meta returns it (100 is 1.00 USD), unlike the whole units budgets are sent in; on LinkedIn in whole units; on TikTok null.
          */
         get: operations["getAdAccount"];
         put?: never;
@@ -1270,6 +1270,50 @@ export interface paths {
         get: operations["listAdInstagramAccounts"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ads/pixels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the pixels (datasets) a Meta ad account can use
+         * @description Meta only. Pass an `id` as `pixelId` when creating a conversions campaign, or to Send conversion events. Served from a copy at most five minutes old.
+         */
+        get: operations["listAdPixels"];
+        put?: never;
+        /**
+         * Create a pixel (dataset) on a Meta ad account
+         * @description Meta only. Paced like campaign creation: on `ads_change_limited`, wait `retryAfterSeconds`.
+         */
+        post: operations["createAdPixel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ads/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Conversions API events to a Meta pixel
+         * @description Meta only. Forwards up to 1,000 server events to the pixel through the ad account's connection. The pixel must be one the ad account can use (GET /api/v1/ads/pixels); another answers 404 object_not_found. Identifying userData parameters (em, ph, fn, ln, ge, db, ct, st, zp, country) must already be normalized and SHA-256 hashed: plain text answers 400. Pass testEventCode to see the events in Events Manager's Test Events tab without using them for ads.
+         */
+        post: operations["sendAdEvents"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1617,7 +1661,7 @@ export interface components {
             /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
             attachments?: {
                 /**
-                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                  * @enum {string}
                  */
                 type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -1627,6 +1671,10 @@ export interface components {
                 title: string | null;
                 /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                 mediaId: string | null;
+                /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                thumbnailUrl?: string | null;
+                /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                providerType?: string | null;
             }[];
         };
         Publication: {
@@ -1836,7 +1884,7 @@ export interface components {
                 /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
                 attachments?: {
                     /**
-                     * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                     * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                      * @enum {string}
                      */
                     type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -1846,6 +1894,10 @@ export interface components {
                     title: string | null;
                     /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                     mediaId: string | null;
+                    /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                    thumbnailUrl?: string | null;
+                    /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                    providerType?: string | null;
                 }[];
             }[];
             errors: {
@@ -7500,7 +7552,7 @@ export interface operations {
                             /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
                             attachments?: {
                                 /**
-                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                                  * @enum {string}
                                  */
                                 type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -7510,6 +7562,10 @@ export interface operations {
                                 title: string | null;
                                 /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                                 mediaId: string | null;
+                                /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                                thumbnailUrl?: string | null;
+                                /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                                providerType?: string | null;
                             }[];
                         }[];
                         errors: {
@@ -7579,7 +7635,7 @@ export interface operations {
                             /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
                             attachments?: {
                                 /**
-                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                                 * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                                  * @enum {string}
                                  */
                                 type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -7589,6 +7645,10 @@ export interface operations {
                                 title: string | null;
                                 /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                                 mediaId: string | null;
+                                /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                                thumbnailUrl?: string | null;
+                                /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                                providerType?: string | null;
                             }[];
                         }[];
                         errors: {
@@ -7887,7 +7947,7 @@ export interface operations {
                         /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
                         attachments?: {
                             /**
-                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                              * @enum {string}
                              */
                             type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -7897,6 +7957,10 @@ export interface operations {
                             title: string | null;
                             /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                             mediaId: string | null;
+                            /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                            thumbnailUrl?: string | null;
+                            /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                            providerType?: string | null;
                         }[];
                     };
                 };
@@ -7952,7 +8016,7 @@ export interface operations {
                         /** @description Media and shared items on the message, as `message.created` carries them; empty for plain text. Messages Adeli imported from a platform's history rather than a webhook may have none. Optional so clients built before it existed still type-check. */
                         attachments?: {
                             /**
-                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                              * @enum {string}
                              */
                             type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -7962,6 +8026,10 @@ export interface operations {
                             title: string | null;
                             /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                             mediaId: string | null;
+                            /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                            thumbnailUrl?: string | null;
+                            /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                            providerType?: string | null;
                         }[];
                     };
                 };
@@ -8140,7 +8208,7 @@ export interface operations {
                         /** @description The attachment sent, for a media message. Optional so clients built before it existed still type-check. */
                         attachments?: {
                             /**
-                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                              * @enum {string}
                              */
                             type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -8150,6 +8218,10 @@ export interface operations {
                             title: string | null;
                             /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                             mediaId: string | null;
+                            /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                            thumbnailUrl?: string | null;
+                            /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                            providerType?: string | null;
                         }[];
                     };
                 };
@@ -8188,7 +8260,7 @@ export interface operations {
                         /** @description The attachment sent, for a media message. Optional so clients built before it existed still type-check. */
                         attachments?: {
                             /**
-                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                              * @enum {string}
                              */
                             type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -8198,6 +8270,10 @@ export interface operations {
                             title: string | null;
                             /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                             mediaId: string | null;
+                            /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                            thumbnailUrl?: string | null;
+                            /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                            providerType?: string | null;
                         }[];
                     };
                 };
@@ -8312,7 +8388,7 @@ export interface operations {
                         profileId: string;
                         attachments: {
                             /**
-                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added.
+                             * @description image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added.
                              * @enum {string}
                              */
                             type: "image" | "video" | "audio" | "file" | "sticker" | "share" | "reel" | "post";
@@ -8322,6 +8398,10 @@ export interface operations {
                             title: string | null;
                             /** @description The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
                             mediaId: string | null;
+                            /** @description A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check. */
+                            thumbnailUrl?: string | null;
+                            /** @description The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check. */
+                            providerType?: string | null;
                         }[];
                     };
                 };
@@ -13717,6 +13797,402 @@ export interface operations {
                             username: string | null;
                             avatarUrl: string | null;
                         }[];
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listAdPixels: {
+        parameters: {
+            query: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+                adAccountId: string;
+                /** @description `true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. Use it right after creating a pixel in Events Manager. */
+                refresh?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        adAccountId: string;
+                        pixels: {
+                            id: string;
+                            name: string | null;
+                            /** @description When the pixel last received an event, ISO 8601, or null if it never has. */
+                            lastFiredTime: string | null;
+                            createdTime: string | null;
+                            /** @description Meta's is_unavailable: the pixel exists but cannot be used. */
+                            unavailable: boolean;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createAdPixel: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    adAccountId: string;
+                    /** @description The pixel's name in Events Manager. */
+                    name: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        adAccountId: string;
+                        pixel: {
+                            id: string;
+                            name: string;
+                        };
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    sendAdEvents: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    adAccountId: string;
+                    /** @description A Meta pixel (dataset) id, from GET /api/v1/ads/pixels. */
+                    pixelId: string;
+                    /** @description A code from Events Manager's Test Events tab: the events show there and are not used for ads. */
+                    testEventCode?: string;
+                    /** @description 1 to 1,000 events, Meta's limit per request. */
+                    events: {
+                        /** @description A standard event such as Purchase or Lead, or a custom event name. */
+                        eventName: string;
+                        /** @description When the event happened, in Unix seconds: at most 7 days ago and not in the future, or the request answers 400. */
+                        eventTime: number;
+                        /** @description Your id for the event. Send the same id from the browser pixel and the server so Meta deduplicates them. */
+                        eventId?: string;
+                        /**
+                         * @description Where the conversion happened.
+                         * @enum {string}
+                         */
+                        actionSource: "website" | "app" | "email" | "phone_call" | "chat" | "physical_store" | "system_generated" | "business_messaging" | "other";
+                        /**
+                         * Format: uri
+                         * @description The page the event happened on. Required when actionSource is website.
+                         */
+                        eventSourceUrl?: string;
+                        /** @description True to keep the event out of ads delivery optimization. */
+                        optOut?: boolean;
+                        /** @description Meta's customer information parameters, under Meta's own names: em, ph, fn, ln, ge, db, ct, st, zp and country SHA-256 hashed (lowercase hex) after Meta's normalization; external_id, client_ip_address, client_user_agent, fbc, fbp and the rest as Meta documents them. */
+                        userData: {
+                            em?: string | string[];
+                            ph?: string | string[];
+                            fn?: string | string[];
+                            ln?: string | string[];
+                            ge?: string | string[];
+                            db?: string | string[];
+                            ct?: string | string[];
+                            st?: string | string[];
+                            zp?: string | string[];
+                            country?: string | string[];
+                        } & {
+                            [key: string]: string | string[];
+                        };
+                        /** @description Meta's custom_data, under Meta's own names: value, currency, content_ids, contents, order_id and so on. */
+                        customData?: {
+                            [key: string]: unknown;
+                        };
+                    }[];
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        adAccountId: string;
+                        pixelId: string;
+                        /** @description How many events Meta accepted. */
+                        eventsReceived: number;
+                        /** @description Meta's notes on the events, if any. */
+                        messages: string[];
+                        /** @description Meta's trace id for the request, which Meta support asks for. */
+                        fbtraceId: string | null;
                     };
                 };
             };

@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `787c5ba7bd656d3fc9a03b949684f480e0fa776cb464fd70249a62254164fd63`
+- Candidate OpenAPI SHA-256: `102a1c0fc51fbb8603038f82a220e2feea89ea8ed025e3659c30053c28f96a2f`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -93,6 +93,9 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | ads | `deleteAd(args: { readonly path: DeleteAdPath; readonly query: DeleteAdQuery }, options: RequestOptions = {}): Promise<ApiResponse<undefined>>` | DELETE | `/ads/ads/{adId}` | [api/ads/delete-ad](https://www.tryadeli.com/docs/api/ads/delete-ad) |
 | ads | `estimateAdReach(args: { readonly query?: EstimateAdReachQuery; readonly body: EstimateAdReachBody }, options: RequestOptions = {}): Promise<ApiResponse<AdReachEstimateResponse>>` | POST | `/ads/reach-estimate` | [api/ads/estimate-reach](https://www.tryadeli.com/docs/api/ads/estimate-reach) |
 | ads | `listAdInstagramAccounts(args: { readonly query: AdInstagramAccountsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdInstagramAccountsResponse>>` | GET | `/ads/instagram-accounts` | [api/ads/list-instagram-accounts](https://www.tryadeli.com/docs/api/ads/list-instagram-accounts) |
+| ads | `listAdPixels(args: { readonly query: AdPixelsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdPixelsResponse>>` | GET | `/ads/pixels` | [api/ads/list-pixels](https://www.tryadeli.com/docs/api/ads/list-pixels) |
+| ads | `createAdPixel(args: { readonly query?: CreateAdPixelQuery; readonly body: CreateAdPixelBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateAdPixelResponse>>` | POST | `/ads/pixels` | [api/ads/create-pixel](https://www.tryadeli.com/docs/api/ads/create-pixel) |
+| ads | `sendAdEvents(args: { readonly query?: SendAdEventsQuery; readonly body: SendAdEventsBody }, options: RequestOptions = {}): Promise<ApiResponse<SendAdEventsResponse>>` | POST | `/ads/events` | [api/ads/send-events](https://www.tryadeli.com/docs/api/ads/send-events) |
 | usage | `getUsage(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<UsageResponse>>` | GET | `/usage` | [api/usage/get-usage](https://www.tryadeli.com/docs/api/usage/get-usage) |
 | usage | `getXUsage(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<XUsageResponse>>` | GET | `/usage/x` | [pricing/x](https://www.tryadeli.com/docs/pricing/x) |
 | webhooks | `listWebhooks(args: { readonly query: ListWebhooksQuery }, options: RequestOptions = {}): Promise<ApiResponse<WebhooksResponse>>` | GET | `/webhooks` | [api/webhooks/list-webhooks](https://www.tryadeli.com/docs/api/webhooks/list-webhooks) |

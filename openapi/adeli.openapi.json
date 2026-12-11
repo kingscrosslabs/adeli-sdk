@@ -15255,7 +15255,7 @@
                                     "reel",
                                     "post"
                                   ],
-                                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                                 },
                                 "url": {
                                   "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -15273,6 +15273,20 @@
                                 },
                                 "mediaId": {
                                   "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbnailUrl": {
+                                  "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "providerType": {
+                                  "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                                   "type": [
                                     "string",
                                     "null"
@@ -15526,7 +15540,7 @@
                                     "reel",
                                     "post"
                                   ],
-                                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                                 },
                                 "url": {
                                   "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -15544,6 +15558,20 @@
                                 },
                                 "mediaId": {
                                   "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbnailUrl": {
+                                  "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "providerType": {
+                                  "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                                   "type": [
                                     "string",
                                     "null"
@@ -16427,7 +16455,7 @@
                               "reel",
                               "post"
                             ],
-                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                           },
                           "url": {
                             "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -16445,6 +16473,20 @@
                           },
                           "mediaId": {
                             "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "thumbnailUrl": {
+                            "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "providerType": {
+                            "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                             "type": [
                               "string",
                               "null"
@@ -16630,7 +16672,7 @@
                               "reel",
                               "post"
                             ],
-                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                           },
                           "url": {
                             "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -16648,6 +16690,20 @@
                           },
                           "mediaId": {
                             "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "thumbnailUrl": {
+                            "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "providerType": {
+                            "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                             "type": [
                               "string",
                               "null"
@@ -17089,7 +17145,7 @@
                               "reel",
                               "post"
                             ],
-                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                           },
                           "url": {
                             "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -17107,6 +17163,20 @@
                           },
                           "mediaId": {
                             "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "thumbnailUrl": {
+                            "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "providerType": {
+                            "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                             "type": [
                               "string",
                               "null"
@@ -17230,7 +17300,7 @@
                               "reel",
                               "post"
                             ],
-                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                           },
                           "url": {
                             "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -17248,6 +17318,20 @@
                           },
                           "mediaId": {
                             "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "thumbnailUrl": {
+                            "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "providerType": {
+                            "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                             "type": [
                               "string",
                               "null"
@@ -17459,7 +17543,7 @@
                               "reel",
                               "post"
                             ],
-                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                            "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                           },
                           "url": {
                             "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -17477,6 +17561,20 @@
                           },
                           "mediaId": {
                             "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "thumbnailUrl": {
+                            "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "providerType": {
+                            "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                             "type": [
                               "string",
                               "null"
@@ -23351,7 +23449,7 @@
       "get": {
         "operationId": "listAdAccounts",
         "summary": "List ad accounts",
-        "description": "Meta ad accounts (`act_<digits>`), TikTok advertisers (`<digits>`) or LinkedIn ad accounts (`<digits>`, with the member's `role`, `readOnly` and the `organizationUrn` whose posts they sponsor), depending on the account's network.",
+        "description": "Meta ad accounts (`act_<digits>`), TikTok advertisers (`<digits>`) or LinkedIn ad accounts (`<digits>`, with the member's `role`, `readOnly` and the `organizationUrn` whose posts they sponsor), depending on the account's network. `minDailyBudget` is the smallest daily budget the account accepts: on Meta in the currency's minor units, exactly as Meta returns it (100 is 1.00 USD), unlike the whole units budgets are sent in; on LinkedIn in whole units; on TikTok null.",
         "tags": [
           "Ads"
         ],
@@ -24064,7 +24162,7 @@
       "get": {
         "operationId": "getAdAccount",
         "summary": "Get an ad account",
-        "description": "Meta only. Served from a copy at most five minutes old.",
+        "description": "Meta only. Served from a copy at most five minutes old. `minDailyBudget` is the smallest daily budget the account accepts: on Meta in the currency's minor units, exactly as Meta returns it (100 is 1.00 USD), unlike the whole units budgets are sent in; on LinkedIn in whole units; on TikTok null.",
         "tags": [
           "Ads"
         ],
@@ -31898,6 +31996,939 @@
         }
       }
     },
+    "/api/v1/ads/pixels": {
+      "get": {
+        "operationId": "listAdPixels",
+        "summary": "List the pixels (datasets) a Meta ad account can use",
+        "description": "Meta only. Pass an `id` as `pixelId` when creating a conversions campaign, or to Send conversion events. Served from a copy at most five minutes old.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          },
+          {
+            "name": "adAccountId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^act_\\d+$"
+            }
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. Use it right after creating a pixel in Events Manager."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "adAccountId": {
+                      "type": "string"
+                    },
+                    "pixels": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "lastFiredTime": {
+                            "description": "When the pixel last received an event, ISO 8601, or null if it never has.",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdTime": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "unavailable": {
+                            "type": "boolean",
+                            "description": "Meta's is_unavailable: the pixel exists but cannot be used."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "lastFiredTime",
+                          "createdTime",
+                          "unavailable"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "adAccountId",
+                    "pixels"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAdPixel",
+        "summary": "Create a pixel (dataset) on a Meta ad account",
+        "description": "Meta only. Paced like campaign creation: on `ads_change_limited`, wait `retryAfterSeconds`.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "pattern": "^act_\\d+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The pixel's name in Events Manager."
+                  }
+                },
+                "required": [
+                  "adAccountId",
+                  "name"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "A pixel for the shop's website",
+                  "value": {
+                    "adAccountId": "act_1234567890",
+                    "name": "Acme Coffee website"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "adAccountId": {
+                      "type": "string"
+                    },
+                    "pixel": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "adAccountId",
+                    "pixel"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ads/events": {
+      "post": {
+        "operationId": "sendAdEvents",
+        "summary": "Send Conversions API events to a Meta pixel",
+        "description": "Meta only. Forwards up to 1,000 server events to the pixel through the ad account's connection. The pixel must be one the ad account can use (GET /api/v1/ads/pixels); another answers 404 object_not_found. Identifying userData parameters (em, ph, fn, ln, ge, db, ct, st, zp, country) must already be normalized and SHA-256 hashed: plain text answers 400. Pass testEventCode to see the events in Events Manager's Test Events tab without using them for ads.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "pattern": "^act_\\d+$"
+                  },
+                  "pixelId": {
+                    "type": "string",
+                    "pattern": "^\\d+$",
+                    "description": "A Meta pixel (dataset) id, from GET /api/v1/ads/pixels."
+                  },
+                  "testEventCode": {
+                    "description": "A code from Events Manager's Test Events tab: the events show there and are not used for ads.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "events": {
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "eventName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "description": "A standard event such as Purchase or Lead, or a custom event name."
+                        },
+                        "eventTime": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991,
+                          "description": "When the event happened, in Unix seconds: at most 7 days ago and not in the future, or the request answers 400."
+                        },
+                        "eventId": {
+                          "description": "Your id for the event. Send the same id from the browser pixel and the server so Meta deduplicates them.",
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "actionSource": {
+                          "type": "string",
+                          "enum": [
+                            "website",
+                            "app",
+                            "email",
+                            "phone_call",
+                            "chat",
+                            "physical_store",
+                            "system_generated",
+                            "business_messaging",
+                            "other"
+                          ],
+                          "description": "Where the conversion happened."
+                        },
+                        "eventSourceUrl": {
+                          "description": "The page the event happened on. Required when actionSource is website.",
+                          "type": "string",
+                          "maxLength": 2000,
+                          "format": "uri"
+                        },
+                        "optOut": {
+                          "description": "True to keep the event out of ads delivery optimization.",
+                          "type": "boolean"
+                        },
+                        "userData": {
+                          "type": "object",
+                          "properties": {
+                            "em": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "ph": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "fn": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "ln": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "ge": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "db": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "ct": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "st": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "zp": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            },
+                            "country": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^[a-f0-9]{64}$"
+                                },
+                                {
+                                  "minItems": 1,
+                                  "maxItems": 20,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "^[a-f0-9]{64}$"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "additionalProperties": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              },
+                              {
+                                "minItems": 1,
+                                "maxItems": 20,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1000
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Meta's customer information parameters, under Meta's own names: em, ph, fn, ln, ge, db, ct, st, zp and country SHA-256 hashed (lowercase hex) after Meta's normalization; external_id, client_ip_address, client_user_agent, fbc, fbp and the rest as Meta documents them."
+                        },
+                        "customData": {
+                          "description": "Meta's custom_data, under Meta's own names: value, currency, content_ids, contents, order_id and so on.",
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": [
+                        "eventName",
+                        "eventTime",
+                        "actionSource",
+                        "userData"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "1 to 1,000 events, Meta's limit per request."
+                  }
+                },
+                "required": [
+                  "adAccountId",
+                  "pixelId",
+                  "events"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "A purchase, with hashed email",
+                  "value": {
+                    "adAccountId": "act_1234567890",
+                    "pixelId": "1122334455667788",
+                    "events": [
+                      {
+                        "eventName": "Purchase",
+                        "eventTime": 1797000000,
+                        "eventId": "order-1042",
+                        "actionSource": "website",
+                        "eventSourceUrl": "https://shop.example/checkout/thanks",
+                        "userData": {
+                          "em": "f1904cf1a9d73a55fa5de0ac823c4403ded71afd4c3248d00bdcd0866552bb79",
+                          "client_ip_address": "203.0.113.7",
+                          "client_user_agent": "Mozilla/5.0",
+                          "fbp": "fb.1.1765400000000.1234567890"
+                        },
+                        "customData": {
+                          "value": 18.5,
+                          "currency": "USD",
+                          "order_id": "1042"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "adAccountId": {
+                      "type": "string"
+                    },
+                    "pixelId": {
+                      "type": "string"
+                    },
+                    "eventsReceived": {
+                      "type": "number",
+                      "description": "How many events Meta accepted."
+                    },
+                    "messages": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Meta's notes on the events, if any."
+                    },
+                    "fbtraceId": {
+                      "description": "Meta's trace id for the request, which Meta support asks for.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "adAccountId",
+                    "pixelId",
+                    "eventsReceived",
+                    "messages",
+                    "fbtraceId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ads/status": {
       "put": {
         "operationId": "setAdStatus",
@@ -34342,7 +35373,7 @@
                     "reel",
                     "post"
                   ],
-                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                  "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                 },
                 "url": {
                   "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -34360,6 +35391,20 @@
                 },
                 "mediaId": {
                   "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "thumbnailUrl": {
+                  "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "providerType": {
+                  "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                   "type": [
                     "string",
                     "null"
@@ -35306,7 +36351,7 @@
                           "reel",
                           "post"
                         ],
-                        "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further), reel or post for shared Instagram content. Treat a type you do not recognise as file: more may be added."
+                        "description": "image, video, audio or file for media; sticker; share (a shared link or post Meta does not classify further, including a post Instagram delivers as a card), reel or post for shared Instagram content. providerType names Meta's own kind. Treat a type you do not recognise as file: more may be added."
                       },
                       "url": {
                         "description": "A link to the item. Null when the platform sent none (a share from a private account), or when a WhatsApp media copy failed: mediaId is then set, and getMessageMedia retries the copy.",
@@ -35324,6 +36369,20 @@
                       },
                       "mediaId": {
                         "description": "The platform's id for the item: an Instagram reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "thumbnailUrl": {
+                        "description": "A preview image the platform sent with a shared item, such as the image on an Instagram share card. Null when it sent none. Optional so clients built before it existed still type-check.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "providerType": {
+                        "description": "The platform's own name for the attachment kind, lower-cased: on Instagram and Messenger `ig_reel`, `ig_post`, `share`, `story_mention`, `template` (a shared post delivered as a card) and so on; on WhatsApp the message type. Null for attachments sent through Adeli. Optional so clients built before it existed still type-check.",
                         "type": [
                           "string",
                           "null"

@@ -96,6 +96,9 @@
     "deleteAd": [{"method":"DELETE","path":"/api/v1/ads/ads/{adId}","href":"/docs/api/ads/delete-ad"}],
     "estimateAdReach": [{"method":"POST","path":"/api/v1/ads/reach-estimate","href":"/docs/api/ads/estimate-reach"}],
     "listAdInstagramAccounts": [{"method":"GET","path":"/api/v1/ads/instagram-accounts","href":"/docs/api/ads/list-instagram-accounts"}],
+    "listAdPixels": [{"method":"GET","path":"/api/v1/ads/pixels","href":"/docs/api/ads/list-pixels"}],
+    "createAdPixel": [{"method":"POST","path":"/api/v1/ads/pixels","href":"/docs/api/ads/create-pixel"}],
+    "sendAdEvents": [{"method":"POST","path":"/api/v1/ads/events","href":"/docs/api/ads/send-events"}],
     "getUsage": [{"method":"GET","path":"/api/v1/usage","href":"/docs/api/usage/get-usage"}],
     "getXUsage": [{"method":"GET","path":"/api/v1/usage/x","href":"/docs/pricing/x"}]
   }

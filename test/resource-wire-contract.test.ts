@@ -145,6 +145,9 @@ function wireResponse(operationId: string, _status?: string): unknown {
     case 'deleteAd': return undefined;
     case 'estimateAdReach': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', estimate: { lower: 1000, upper: 2000, ready: true } };
     case 'listAdInstagramAccounts': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', instagramAccounts: [{ id: '1784', username: 'acme', avatarUrl: null }] };
+    case 'listAdPixels': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixels: [{ id: '1234', name: 'Shop pixel', lastFiredTime: '2026-12-10T08:00:00.000Z', createdTime: '2026-01-01T00:00:00.000Z', unavailable: false }] };
+    case 'createAdPixel': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixel: { id: '5678', name: 'New pixel' } };
+    case 'sendAdEvents': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixelId: '1234', eventsReceived: 1, messages: [], fbtraceId: 'trace-1' };
     case 'createAdIdentity': return { platform: 'tiktok_ads', accountId: id, adAccountId: '7000000001', identity: { id: 'identity-1', type: 'CUSTOMIZED_USER', displayName: 'Brand', avatarUrl: null } };
     case 'listWebhooks': return { webhooks: [webhook] };
     case 'createWebhook': return { webhook, secret: 'whsec_created' };
@@ -161,7 +164,7 @@ type WireCase = { id: string; call: (options: RequestOptions) => Promise<ApiResp
 function jsonBody(body: Record<string, unknown>): ExpectedBody { return body; }
 function requireRequest(value: Request | undefined, id: string): Request { if (value === undefined) throw new Error(`${id}: fetch was not called`); return value; }
 // Request expectations are deliberately written independently of operations metadata; the registry is only a coverage allow-list.
-test('all 89 registered operations preserve exact wire requests and response envelopes', async () => {
+test('all 92 registered operations preserve exact wire requests and response envelopes', async () => {
   let currentFixture: WireCase | undefined;
   let returnUnauthorized = false;
   const unauthorizedDetails = { reason: 'wire-contract', nested: { preserved: true } };
@@ -257,6 +260,9 @@ test('all 89 registered operations preserve exact wire requests and response env
     { id: 'deleteAd', call: (o) => client.ads.deleteAd({ path: { adId: '4' }, query: { accountId: id, adAccountId: 'act_1' } }, o), method: 'DELETE', path: '/api/v1/ads/ads/4', query: `accountId=${id}&adAccountId=act_1`, status: 204, response: wireResponse('deleteAd') },
     { id: 'estimateAdReach', call: (o) => client.ads.estimateAdReach({ query: { accountId: id }, body: { adAccountId: 'act_1', targeting: { locations: { countries: ['US'] } } } }, o), method: 'POST', path: '/api/v1/ads/reach-estimate', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', targeting: { locations: { countries: ['US'] } } }), status: 200, response: wireResponse('estimateAdReach') },
     { id: 'listAdInstagramAccounts', call: (o) => client.ads.listAdInstagramAccounts({ query: { accountId: id, adAccountId: 'act_1' } }, o), method: 'GET', path: '/api/v1/ads/instagram-accounts', query: `accountId=${id}&adAccountId=act_1`, status: 200, response: wireResponse('listAdInstagramAccounts') },
+    { id: 'listAdPixels', call: (o) => client.ads.listAdPixels({ query: { accountId: id, adAccountId: 'act_1' } }, o), method: 'GET', path: '/api/v1/ads/pixels', query: `accountId=${id}&adAccountId=act_1`, status: 200, response: wireResponse('listAdPixels') },
+    { id: 'createAdPixel', call: (o) => client.ads.createAdPixel({ query: { accountId: id }, body: { adAccountId: 'act_1', name: 'New pixel' } }, o), method: 'POST', path: '/api/v1/ads/pixels', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', name: 'New pixel' }), status: 201, response: wireResponse('createAdPixel') },
+    { id: 'sendAdEvents', call: (o) => client.ads.sendAdEvents({ query: { accountId: id }, body: { adAccountId: 'act_1', pixelId: '1234', events: [{ eventName: 'Purchase', eventTime: 1797000000, eventId: 'order-1', actionSource: 'website', eventSourceUrl: 'https://shop.example/thanks', userData: { em: 'a'.repeat(64) }, customData: { value: 12.5, currency: 'USD' } }] } }, o), method: 'POST', path: '/api/v1/ads/events', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', pixelId: '1234', events: [{ eventName: 'Purchase', eventTime: 1797000000, eventId: 'order-1', actionSource: 'website', eventSourceUrl: 'https://shop.example/thanks', userData: { em: 'a'.repeat(64) }, customData: { value: 12.5, currency: 'USD' } }] }), status: 200, response: wireResponse('sendAdEvents') },
     { id: 'getUsage', call: (o) => client.usage.getUsage({}, o), method: 'GET', path: '/api/v1/usage', status: 200, response: wireResponse('getUsage') },
     { id: 'getXUsage', call: (o) => client.usage.getXUsage({}, o), method: 'GET', path: '/api/v1/usage/x', status: 200, response: wireResponse('getXUsage') },
     { id: 'listWebhooks', call: (o) => client.webhooks.listWebhooks({ query: { profileId: id } }, o), method: 'GET', path: '/api/v1/webhooks', query: `profileId=${id}`, status: 200, response: wireResponse('listWebhooks') },
@@ -268,7 +274,7 @@ test('all 89 registered operations preserve exact wire requests and response env
   const { operations } = await import('../src/operations.js');
   expect(new Set(cases.map((item) => item.id))).toEqual(new Set(Object.keys(operations)));
   expect(cases).toHaveLength(Object.keys(operations).length);
-  expect(declaredSuccessPairs()).toHaveLength(102);
+  expect(declaredSuccessPairs()).toHaveLength(105);
   for (const fixture of cases) {
     for (const status of successStatuses(fixture.id)) {
       delete state.request;
