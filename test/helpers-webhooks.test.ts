@@ -103,20 +103,33 @@ describe('parseWebhookEvent', () => {
   });
 
   it('types message.created attachments, a null text, and a reply', () => {
-    const attachments = (['image', 'video', 'audio', 'file', 'sticker', 'share', 'reel', 'post'] as const).map((type, index) => ({ type, url: index % 2 ? null : `https://cdn.example/${index}`, title: type === 'reel' ? 'Sunset' : null, mediaId: index % 2 ? `media-${index}` : null }));
+    const attachments = (['image', 'video', 'audio', 'file', 'sticker', 'share', 'reel', 'post'] as const).map((type, index) => ({ type, url: index % 2 ? null : `https://cdn.example/${index}`, title: type === 'reel' ? 'Sunset' : null, mediaId: index % 2 ? `media-${index}` : null, thumbnailUrl: type === 'share' ? 'https://cdn.example/thumb.jpg' : null, providerType: type === 'share' ? 'template' : null }));
     const data = { messageId: 'm_2', conversationKey: 'instagram:1', from: { id: '1', username: 'maya.makes', name: 'Maya', avatarUrl: 'https://cdn.example/avatar.jpg' }, text: null, attachments, replyTo: { messageId: 'm_1' }, story: null, isEcho: false };
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toEqual({ ...envelope, test: false, type: 'message.created', data });
   });
 
   it('reads an attachment type it does not know as file', () => {
-    const data = { messageId: 'm_4', conversationKey: 'instagram:1', from: { id: '1', username: null, name: null, avatarUrl: null }, text: null, attachments: [{ type: 'hologram', url: 'https://cdn.example/h', title: null, mediaId: 'h-1' }], replyTo: null, story: null, isEcho: false };
-    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toMatchObject({ data: { attachments: [{ type: 'file', url: 'https://cdn.example/h', title: null, mediaId: 'h-1' }] } });
+    const data = { messageId: 'm_4', conversationKey: 'instagram:1', from: { id: '1', username: null, name: null, avatarUrl: null }, text: null, attachments: [{ type: 'hologram', url: 'https://cdn.example/h', title: null, mediaId: 'h-1', thumbnailUrl: null, providerType: 'hologram' }], replyTo: null, story: null, isEcho: false };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toMatchObject({ data: { attachments: [{ type: 'file', url: 'https://cdn.example/h', title: null, mediaId: 'h-1', thumbnailUrl: null, providerType: 'hologram' }] } });
+  });
+
+  it('reads an Instagram share sent as a template card', () => {
+    const share = { type: 'share', url: 'https://www.instagram.com/p/abc/', title: 'Oscar AI', mediaId: null, thumbnailUrl: 'https://cdn.example/card.jpg', providerType: 'template' };
+    const data = { messageId: 'm_7', conversationKey: 'instagram:1', from: { id: '1', username: null, name: null, avatarUrl: null }, text: null, attachments: [share], replyTo: null, story: null, isEcho: false };
+    expect(parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toMatchObject({ data: { attachments: [share] } });
+  });
+
+  it('rejects a non-string thumbnailUrl or providerType', () => {
+    for (const field of ['thumbnailUrl', 'providerType']) {
+      const data = { messageId: 'm_8', conversationKey: 'instagram:1', from: { id: '1', username: null }, text: null, attachments: [{ type: 'share', url: null, [field]: 3 }], replyTo: null, story: null, isEcho: false };
+      expect(() => parseWebhookEvent(JSON.stringify({ ...envelope, type: 'message.created', data }))).toThrow();
+    }
   });
 
   it('reads the sender and attachment fields an older server omits as null', () => {
     const data = { messageId: 'm_5', conversationKey: 'whatsapp:1555', from: { id: '1555', username: null }, text: null, attachments: [{ type: 'image', url: null }], replyTo: null, story: null, isEcho: false };
     expect(parseWebhookEvent(JSON.stringify({ ...envelope, platform: 'whatsapp', type: 'message.created', data }))).toMatchObject({
-      data: { from: { id: '1555', username: null, name: null, avatarUrl: null }, attachments: [{ type: 'image', url: null, title: null, mediaId: null }] },
+      data: { from: { id: '1555', username: null, name: null, avatarUrl: null }, attachments: [{ type: 'image', url: null, title: null, mediaId: null, thumbnailUrl: null, providerType: null }] },
     });
   });
 

@@ -156,7 +156,8 @@ export type WebhookPlatform = NonNullable<CreateWebhookBody['platform']>;
 
 /**
  * `image`, `video`, `audio` and `file` are media; `sticker`; `share`, `reel`
- * and `post` are things shared from Instagram or links shared on Messenger.
+ * and `post` are things shared from Instagram (including a post shared as a
+ * card, which Meta sends as a template) or links shared on Messenger.
  * More types may be added: `parseWebhookEvent` reads a type this SDK version
  * does not know as `file`.
  */
@@ -174,6 +175,14 @@ export interface MessageCreatedAttachment {
   readonly title: string | null;
   /** The platform's id for the item: a reel's video id, a shared post's media id, a sticker id, or a WhatsApp media id. */
   readonly mediaId: string | null;
+  /** A preview image for a shared item, when the platform sends one. Null from a server that predates the field. */
+  readonly thumbnailUrl: string | null;
+  /**
+   * The platform's own name for the attachment type, lowercased (Instagram's
+   * `ig_reel`, `template` or `story_mention`; WhatsApp's message type), or null.
+   * Read it when `type` is too coarse. Null from a server that predates the field.
+   */
+  readonly providerType: string | null;
 }
 
 /**
@@ -321,6 +330,8 @@ function parseMessageAttachment(value: unknown, index: number): MessageCreatedAt
     url: requireNullableString(value, 'url', where),
     title: optionalNullableString(value, 'title', where),
     mediaId: optionalNullableString(value, 'mediaId', where),
+    thumbnailUrl: optionalNullableString(value, 'thumbnailUrl', where),
+    providerType: optionalNullableString(value, 'providerType', where),
   };
 }
 
