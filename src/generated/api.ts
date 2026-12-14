@@ -4145,6 +4145,11 @@ export interface operations {
                     /** Format: uuid */
                     profileId?: string;
                     message?: string;
+                    /** @description Adds Meta's "Paid partnership" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found. */
+                    sponsor?: {
+                        /** @description The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency. */
+                        pageId: string;
+                    };
                     image: {
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp";
@@ -4160,6 +4165,11 @@ export interface operations {
                     /** Format: uuid */
                     profileId?: string;
                     message?: string;
+                    /** @description Adds Meta's "Paid partnership" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found. */
+                    sponsor?: {
+                        /** @description The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency. */
+                        pageId: string;
+                    };
                     images: ({
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp";
@@ -4175,6 +4185,11 @@ export interface operations {
                     /** Format: uuid */
                     profileId?: string;
                     message?: string;
+                    /** @description Adds Meta's "Paid partnership" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found. */
+                    sponsor?: {
+                        /** @description The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency. */
+                        pageId: string;
+                    };
                     reel: {
                         /** @constant */
                         contentType: "video/mp4";
@@ -4190,6 +4205,11 @@ export interface operations {
                     /** Format: uuid */
                     profileId?: string;
                     message?: string;
+                    /** @description Adds Meta's "Paid partnership" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found. */
+                    sponsor?: {
+                        /** @description The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency. */
+                        pageId: string;
+                    };
                     video: {
                         /** @constant */
                         contentType: "video/mp4";

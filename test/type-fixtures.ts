@@ -10,6 +10,8 @@ const image = { contentType: 'image/jpeg' as const, base64: 'aGVsbG8=' };
 const instagramImage: CreatePostBody = { platform: 'instagram', accountId: id, image };
 const instagramSponsored: CreatePostBody = { platform: 'instagram', accountId: id, image, sponsors: ['examplebrand'], isPaidPartnership: true };
 void instagramSponsored;
+const facebookSponsored: CreatePostBody = { platform: 'facebook', accountId: id, image, sponsor: { pageId: '1234567890' } };
+void facebookSponsored;
 const linkedinPost: CreatePostBody = { platform: 'linkedin', accountId: id, commentary: 'A new update', image: { content_type: 'image/png', base64: 'aGVsbG8=', title: 'Launch' } };
 const linkedinStagedImage: CreatePostBody = { platform: 'linkedin', accountId: id, commentary: 'Thanks @Acme', image: { upload_id: 'staged-image', title: 'Launch' }, mentions: [{ urn: 'urn:li:organization:9', name: 'Acme', offset: 7 }] };
 const linkedinImages: CreatePostBody = { platform: 'linkedin', accountId: id, commentary: 'Launch day', images: [{ upload_id: 'a', alt_text: 'The stage' }, { upload_id: 'b' }] };
