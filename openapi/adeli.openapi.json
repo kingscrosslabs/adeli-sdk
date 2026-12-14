@@ -5233,6 +5233,19 @@
                           "isAiGenerated": {
                             "type": "boolean"
                           },
+                          "isPaidPartnership": {
+                            "description": "Adds Meta's \"Paid partnership\" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise).",
+                            "type": "boolean"
+                          },
+                          "sponsors": {
+                            "description": "Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads \"Paid partnership\" until they approve.",
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "image": {
                             "anyOf": [
                               {
@@ -5373,6 +5386,19 @@
                           },
                           "isAiGenerated": {
                             "type": "boolean"
+                          },
+                          "isPaidPartnership": {
+                            "description": "Adds Meta's \"Paid partnership\" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise).",
+                            "type": "boolean"
+                          },
+                          "sponsors": {
+                            "description": "Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads \"Paid partnership\" until they approve.",
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "images": {
                             "minItems": 2,
@@ -5519,6 +5545,19 @@
                           },
                           "isAiGenerated": {
                             "type": "boolean"
+                          },
+                          "isPaidPartnership": {
+                            "description": "Adds Meta's \"Paid partnership\" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise).",
+                            "type": "boolean"
+                          },
+                          "sponsors": {
+                            "description": "Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads \"Paid partnership\" until they approve.",
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
                           },
                           "reel": {
                             "anyOf": [
@@ -5879,6 +5918,19 @@
                           "isAiGenerated": {
                             "type": "boolean"
                           },
+                          "isPaidPartnership": {
+                            "description": "Adds Meta's \"Paid partnership\" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise).",
+                            "type": "boolean"
+                          },
+                          "sponsors": {
+                            "description": "Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads \"Paid partnership\" until they approve.",
+                            "minItems": 1,
+                            "maxItems": 2,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
                           "carousel": {
                             "minItems": 2,
                             "maxItems": 10,
@@ -6136,6 +6188,21 @@
                             "type": "string",
                             "maxLength": 2200
                           },
+                          "sponsor": {
+                            "type": "object",
+                            "properties": {
+                              "pageId": {
+                                "type": "string",
+                                "pattern": "^[0-9]{1,30}$",
+                                "description": "The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency."
+                              }
+                            },
+                            "required": [
+                              "pageId"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Adds Meta's \"Paid partnership\" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found."
+                          },
                           "image": {
                             "anyOf": [
                               {
@@ -6203,6 +6270,21 @@
                           "message": {
                             "type": "string",
                             "maxLength": 2200
+                          },
+                          "sponsor": {
+                            "type": "object",
+                            "properties": {
+                              "pageId": {
+                                "type": "string",
+                                "pattern": "^[0-9]{1,30}$",
+                                "description": "The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency."
+                              }
+                            },
+                            "required": [
+                              "pageId"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Adds Meta's \"Paid partnership\" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found."
                           },
                           "images": {
                             "minItems": 2,
@@ -6277,6 +6359,21 @@
                             "type": "string",
                             "maxLength": 2200
                           },
+                          "sponsor": {
+                            "type": "object",
+                            "properties": {
+                              "pageId": {
+                                "type": "string",
+                                "pattern": "^[0-9]{1,30}$",
+                                "description": "The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency."
+                              }
+                            },
+                            "required": [
+                              "pageId"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Adds Meta's \"Paid partnership\" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found."
+                          },
                           "reel": {
                             "anyOf": [
                               {
@@ -6340,6 +6437,21 @@
                           "message": {
                             "type": "string",
                             "maxLength": 2200
+                          },
+                          "sponsor": {
+                            "type": "object",
+                            "properties": {
+                              "pageId": {
+                                "type": "string",
+                                "pattern": "^[0-9]{1,30}$",
+                                "description": "The brand's Facebook Page ID, a numeric string. It's on the brand's Page under About → Page transparency."
+                              }
+                            },
+                            "required": [
+                              "pageId"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Adds Meta's \"Paid partnership\" label naming this brand's Page. The Page must be eligible for branded content and the brand must have approved it (422 provider_rejected otherwise); an unknown Page ID is 422 sponsor_not_found."
                           },
                           "video": {
                             "anyOf": [
