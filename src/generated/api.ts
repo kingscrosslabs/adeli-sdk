@@ -3948,6 +3948,10 @@ export interface operations {
                     caption?: string;
                     collaborators?: string[];
                     isAiGenerated?: boolean;
+                    /** @description Adds Meta's "Paid partnership" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise). */
+                    isPaidPartnership?: boolean;
+                    /** @description Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads "Paid partnership" until they approve. */
+                    sponsors?: string[];
                     image: {
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp";
@@ -3977,6 +3981,10 @@ export interface operations {
                     caption?: string;
                     collaborators?: string[];
                     isAiGenerated?: boolean;
+                    /** @description Adds Meta's "Paid partnership" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise). */
+                    isPaidPartnership?: boolean;
+                    /** @description Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads "Paid partnership" until they approve. */
+                    sponsors?: string[];
                     images: ({
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp";
@@ -4006,6 +4014,10 @@ export interface operations {
                     caption?: string;
                     collaborators?: string[];
                     isAiGenerated?: boolean;
+                    /** @description Adds Meta's "Paid partnership" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise). */
+                    isPaidPartnership?: boolean;
+                    /** @description Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads "Paid partnership" until they approve. */
+                    sponsors?: string[];
                     reel: {
                         /** @constant */
                         contentType: "video/mp4";
@@ -4081,6 +4093,10 @@ export interface operations {
                     caption?: string;
                     collaborators?: string[];
                     isAiGenerated?: boolean;
+                    /** @description Adds Meta's "Paid partnership" label. Implied by sponsors; alone it labels the post without naming a brand. Not on Stories. Needs an account connected through Facebook Login or Unified Login (409 facebook_login_required otherwise). */
+                    isPaidPartnership?: boolean;
+                    /** @description Up to 2 brand usernames named on the paid partnership label. Each must be a professional Instagram account (422 sponsor_not_found otherwise). Brands that have not pre-approved the account see an approval request, and the label reads "Paid partnership" until they approve. */
+                    sponsors?: string[];
                     carousel: (({
                         /** @enum {string} */
                         contentType: "image/jpeg" | "image/png" | "image/webp";
