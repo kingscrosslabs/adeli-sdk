@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Sign up as an agent
-         * @description Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.
+         * @description Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` only if your user has already given you one; don't ask them for it. It is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.
          */
         post: operations["createAgentSignup"];
         delete?: never;
@@ -1100,7 +1100,7 @@ export interface paths {
         };
         /**
          * Campaigns, ad sets (TikTok ad groups, LinkedIn campaigns), and ads for an ad account
-         * @description For LinkedIn, `campaigns` are campaign groups, `adSets` are campaigns, and `ads` are creatives. Meta trees are served from a copy at most five minutes old: `fetchedAt` is when Meta was asked, and `stale: true` marks an older copy served because Meta was rate limiting. Any change made through Adeli clears the copy.
+         * @description For LinkedIn, `campaigns` are campaign groups, `adSets` are campaigns, and `ads` are creatives. Meta trees are served from a copy at most five minutes old: `fetchedAt` is when Meta was asked, and `stale: true` marks an older copy served because Meta was rate limiting. Any change made through Adeli clears the copy. Meta campaigns and ad sets carry `budget` (whole currency units), `budgetType` (`daily` or `lifetime`) and `budgetRemaining`, all null on the level that does not hold the budget; Meta ads carry `creative` (thumbnail, image, video id, URL tags and copy).
          */
         get: operations["getAdTree"];
         put?: never;
@@ -1162,7 +1162,7 @@ export interface paths {
         put?: never;
         /**
          * Create a paused campaign
-         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. A body without `objective` boosts a Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
          */
         post: operations["createCampaign"];
         delete?: never;
@@ -1211,7 +1211,7 @@ export interface paths {
         head?: never;
         /**
          * Change an ad set (TikTok ad group, LinkedIn campaign)
-         * @description Meta: name, daily or lifetime budget (the type it already has), bid, start and end dates, and targeting (which replaces the whole spec). TikTok and LinkedIn: daily budget, end date or name. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         * @description Meta: name, daily or lifetime budget (the type it already has), bid, start and end dates, targeting (which replaces the whole spec), and the EU DSA beneficiary and payor. TikTok and LinkedIn: daily budget, end date or name. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
          */
         patch: operations["updateAdGroup"];
         trace?: never;
@@ -1233,6 +1233,30 @@ export interface paths {
         delete: operations["deleteAd"];
         options?: never;
         head?: never;
+        /**
+         * Change a Meta ad's name, copy, creative or URL tags
+         * @description Meta only. `name` renames the ad. `copy` changes only the words given (headline, body, description, button, link) on the current creative; `creative` replaces it; `urlTags` sets or (with null) removes the query parameters on every link. Meta never edits a creative in place, so these three make a new creative and move the ad onto it: the ad goes back through Meta's review, delivery can pause until it is approved, and learning may restart. They need `confirmReview: true`, without which the answer is `409 confirmation_required` and nothing changes. `copy` works on ads built from an image, video, carousel or photo; a boosted post's copy is the post's, so give a `creative` instead. One ad's creative may change four times an hour (`429 ads_change_limited`, `reason: creative_limit`). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         */
+        patch: operations["updateAd"];
+        trace?: never;
+    };
+    "/api/v1/ads/ads/{adId}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy a Meta ad
+         * @description Meta only. Makes a PAUSED copy of the ad, using the same creative, in its own ad set or `adSetId` in the same ad account, and names it `name` when given. A repeated Idempotency-Key answers with the first copy. A copy counts against the ad account's create limits (30 per five minutes, 100 per day). Nothing spends until setAdStatus activates it. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         */
+        post: operations["copyAd"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
         trace?: never;
     };
@@ -1250,6 +1274,26 @@ export interface paths {
          * @description Meta only. A read: creates nothing. Bounds are null when Meta cannot estimate, as for some custom audiences.
          */
         post: operations["estimateAdReach"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ads/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the Facebook Pages Meta ads can run as
+         * @description Meta only. Every Page the Meta Ads connection's user can see. Pass a Page with `canAdvertise: true` as `pageId` when creating a campaign; `isDefault` marks the connection's own Page. Served from a copy at most fifteen minutes old.
+         */
+        get: operations["listAdPages"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -11748,6 +11792,8 @@ export interface operations {
                 adAccountId: string;
                 since?: string;
                 until?: string;
+                /** @description Meta: `true` adds `creative.videoUrl`, a playable link read live from Meta that expires within hours. Null when Meta does not share the video. */
+                includeVideoUrls?: "true" | "false";
                 /** @description Meta: `true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. Use it only when something just changed outside Adeli; Adeli's own changes clear the copy. */
                 refresh?: "true" | "false";
             };
@@ -11802,6 +11848,9 @@ export interface operations {
                                 videoViews?: number | null;
                             };
                             objective: string | null;
+                            budget?: number | null;
+                            budgetType?: ("daily" | "lifetime") | null;
+                            budgetRemaining?: number | null;
                             adSets: {
                                 id: string;
                                 name: string;
@@ -11819,6 +11868,8 @@ export interface operations {
                                     videoViews?: number | null;
                                 };
                                 budget?: number | null;
+                                budgetType?: ("daily" | "lifetime") | null;
+                                budgetRemaining?: number | null;
                                 ads: {
                                     id: string;
                                     name: string;
@@ -11836,6 +11887,17 @@ export interface operations {
                                         videoViews?: number | null;
                                     };
                                     postUrn?: string | null;
+                                    creative?: {
+                                        id: string;
+                                        thumbnailUrl: string | null;
+                                        imageUrl: string | null;
+                                        videoId: string | null;
+                                        videoUrl?: string | null;
+                                        urlTags: string | null;
+                                        headline: string | null;
+                                        body: string | null;
+                                        linkUrl: string | null;
+                                    } | null;
                                 }[];
                             }[];
                         }[];
@@ -12215,6 +12277,8 @@ export interface operations {
                 platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
                 /** @description Omit to list forms; pass a form id to list its leads. */
                 formId?: string;
+                /** @description Meta: list the forms on another Page from `GET /api/v1/ads/pages` instead of the connection's Page. */
+                pageId?: string;
                 /** @description Meta: `true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. Use it only when something just changed outside Adeli; Adeli's own changes clear the copy. */
                 refresh?: "true" | "false";
             };
@@ -12527,6 +12591,12 @@ export interface operations {
                         }[];
                     };
                     instagramAccountId?: string;
+                    pageId?: string;
+                    urlTags?: string;
+                    dsa?: {
+                        beneficiary: string;
+                        payor: string;
+                    };
                     pixelId?: string;
                     /** @enum {string} */
                     conversionEvent?: "PURCHASE" | "LEAD" | "COMPLETE_REGISTRATION" | "ADD_TO_CART" | "INITIATED_CHECKOUT" | "ADD_PAYMENT_INFO" | "ADD_TO_WISHLIST" | "SUBSCRIBE" | "START_TRIAL" | "CONTACT" | "SCHEDULE" | "SUBMIT_APPLICATION" | "SEARCH" | "VIEW_CONTENT" | "DONATE" | "FIND_LOCATION" | "CUSTOMIZE_PRODUCT" | "OTHER";
@@ -12641,7 +12711,7 @@ export interface operations {
                             pageId: string;
                             pagePostId: string | null;
                             /** @enum {string} */
-                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel";
+                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel" | "ad_copy";
                             objective: string | null;
                             idempotencyKey: string;
                             campaignId: string | null;
@@ -12785,7 +12855,7 @@ export interface operations {
                             pageId: string;
                             pagePostId: string | null;
                             /** @enum {string} */
-                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel";
+                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel" | "ad_copy";
                             objective: string | null;
                             idempotencyKey: string;
                             campaignId: string | null;
@@ -13393,6 +13463,10 @@ export interface operations {
                         /** @default false */
                         advantageAudience?: boolean;
                     };
+                    dsa?: {
+                        beneficiary: string;
+                        payor: string;
+                    };
                     confirmLargeChange?: boolean;
                 } | {
                     adAccountId: string;
@@ -13614,6 +13688,436 @@ export interface operations {
             };
         };
     };
+    updateAd: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+            };
+            header?: never;
+            path: {
+                /** @description Meta ad id. */
+                adId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    adAccountId: string;
+                    name?: string;
+                    copy?: {
+                        headline?: string;
+                        body?: string;
+                        description?: string;
+                        /** @enum {string} */
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
+                        /** Format: uri */
+                        linkUrl?: string;
+                    };
+                    creative?: {
+                        /** @constant */
+                        type: "page_post";
+                        pagePostId: string;
+                    } | {
+                        /** @constant */
+                        type: "instagram_post";
+                        instagramMediaId: string;
+                    } | {
+                        /** @constant */
+                        type: "image";
+                        image: {
+                            uploadId: string;
+                        } | {
+                            /** Format: uri */
+                            url: string;
+                        };
+                        headline?: string;
+                        body?: string;
+                        description?: string;
+                        /** @enum {string} */
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
+                        /** Format: uri */
+                        linkUrl?: string;
+                    } | {
+                        /** @constant */
+                        type: "video";
+                        video: ({
+                            uploadId: string;
+                        } | {
+                            /** Format: uri */
+                            url: string;
+                        }) | {
+                            videoId: string;
+                        };
+                        thumbnail?: {
+                            uploadId: string;
+                        } | {
+                            /** Format: uri */
+                            url: string;
+                        };
+                        headline?: string;
+                        body?: string;
+                        description?: string;
+                        /** @enum {string} */
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
+                        /** Format: uri */
+                        linkUrl?: string;
+                    } | {
+                        /** @constant */
+                        type: "carousel";
+                        body?: string;
+                        /** Format: uri */
+                        linkUrl?: string;
+                        /** @enum {string} */
+                        callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
+                        cards: {
+                            image: {
+                                uploadId: string;
+                            } | {
+                                /** Format: uri */
+                                url: string;
+                            };
+                            headline?: string;
+                            description?: string;
+                            /** Format: uri */
+                            linkUrl?: string;
+                            /** @enum {string} */
+                            callToAction?: "LEARN_MORE" | "SHOP_NOW" | "SIGN_UP" | "BOOK_NOW" | "CONTACT_US" | "DOWNLOAD" | "GET_OFFER" | "GET_QUOTE" | "SUBSCRIBE" | "WATCH_MORE" | "APPLY_NOW" | "ORDER_NOW" | "BUY_NOW" | "INSTALL_MOBILE_APP" | "USE_APP" | "DONATE_NOW" | "GET_DIRECTIONS" | "SEE_MENU" | "PLAY_GAME" | "LISTEN_NOW" | "NO_BUTTON" | "MESSAGE_PAGE" | "INSTAGRAM_MESSAGE" | "WHATSAPP_MESSAGE";
+                        }[];
+                    };
+                    instagramAccountId?: string;
+                    urlTags?: string | null;
+                    /** @constant */
+                    confirmReview?: true;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        adAccountId: string;
+                        adId: string;
+                        updated: string[];
+                        creativeId: string | null;
+                        previousCreativeId: string | null;
+                        effectiveStatus: string | null;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    copyAd: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+            };
+            header: {
+                /** @description Required stable key for the copy. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description Meta ad id. */
+                adId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    adAccountId: string;
+                    adSetId?: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform?: "meta_ads";
+                        /** Format: uuid */
+                        accountId?: string;
+                        /** Format: uuid */
+                        profileId?: string;
+                        campaign: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            profileId: string;
+                            facebookConnectionId: string | null;
+                            metaAdsConnectionId: string | null;
+                            adAccountId: string;
+                            pageId: string;
+                            pagePostId: string | null;
+                            /** @enum {string} */
+                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel" | "ad_copy";
+                            objective: string | null;
+                            idempotencyKey: string;
+                            campaignId: string | null;
+                            adSetId: string | null;
+                            creativeId: string | null;
+                            adId: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "paused" | "active" | "failed" | "rolled_back" | "deleted";
+                            failureReason: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        objects: {
+                            campaignId: string;
+                            adSetId: string;
+                            creativeId: string;
+                            adId: string;
+                        };
+                        videoId?: string | null;
+                        reused?: {
+                            campaign: boolean;
+                            adSet: boolean;
+                        };
+                        preview: {
+                            format: string;
+                            body: string;
+                            url: string | null;
+                            width: number | null;
+                            height: number | null;
+                        } | null;
+                        replayed: boolean;
+                    };
+                };
+            };
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform?: "meta_ads";
+                        /** Format: uuid */
+                        accountId?: string;
+                        /** Format: uuid */
+                        profileId?: string;
+                        campaign: {
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            profileId: string;
+                            facebookConnectionId: string | null;
+                            metaAdsConnectionId: string | null;
+                            adAccountId: string;
+                            pageId: string;
+                            pagePostId: string | null;
+                            /** @enum {string} */
+                            source: "page_post" | "instagram_post" | "image" | "video" | "carousel" | "ad_copy";
+                            objective: string | null;
+                            idempotencyKey: string;
+                            campaignId: string | null;
+                            adSetId: string | null;
+                            creativeId: string | null;
+                            adId: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "paused" | "active" | "failed" | "rolled_back" | "deleted";
+                            failureReason: string | null;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            updatedAt: string;
+                        };
+                        objects: {
+                            campaignId: string;
+                            adSetId: string;
+                            creativeId: string;
+                            adId: string;
+                        };
+                        videoId?: string | null;
+                        reused?: {
+                            campaign: boolean;
+                            adSet: boolean;
+                        };
+                        preview: {
+                            format: string;
+                            body: string;
+                            url: string | null;
+                            width: number | null;
+                            height: number | null;
+                        } | null;
+                        replayed: boolean;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     estimateAdReach: {
         parameters: {
             query?: {
@@ -13720,6 +14224,126 @@ export interface operations {
                             upper: number | null;
                             ready: boolean;
                         };
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listAdPages: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+                /** @description `true` re-reads from Meta instead of Adeli's stored copy, at most once a minute. */
+                refresh?: "true" | "false";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        pages: {
+                            id: string;
+                            name: string;
+                            username: string | null;
+                            avatarUrl: string | null;
+                            canAdvertise: boolean;
+                            isDefault: boolean;
+                        }[];
+                        /** Format: date-time */
+                        fetchedAt: string;
+                        /** @constant */
+                        stale?: true;
                     };
                 };
             };

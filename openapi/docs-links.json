@@ -99,6 +99,9 @@
     "listAdPixels": [{"method":"GET","path":"/api/v1/ads/pixels","href":"/docs/api/ads/list-pixels"}],
     "createAdPixel": [{"method":"POST","path":"/api/v1/ads/pixels","href":"/docs/api/ads/create-pixel"}],
     "sendAdEvents": [{"method":"POST","path":"/api/v1/ads/events","href":"/docs/api/ads/send-events"}],
+    "listAdPages": [{"method":"GET","path":"/api/v1/ads/pages","href":"/docs/api/ads/list-pages"}],
+    "updateAd": [{"method":"PATCH","path":"/api/v1/ads/ads/{adId}","href":"/docs/api/ads/update-ad"}],
+    "copyAd": [{"method":"POST","path":"/api/v1/ads/ads/{adId}/copies","href":"/docs/api/ads/copy-ad"}],
     "getUsage": [{"method":"GET","path":"/api/v1/usage","href":"/docs/api/usage/get-usage"}],
     "getXUsage": [{"method":"GET","path":"/api/v1/usage/x","href":"/docs/pricing/x"}]
   }
