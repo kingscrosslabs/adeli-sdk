@@ -1,6 +1,6 @@
 import type { Account, ApiResponse, InstagramStory, Profile, StartConnectionBody } from '../src/index.js';
 import type { CreatePostBody, CreatePostWithFiles, TikTokMultipartBody } from '../src/resources/posts.js';
-import type { CreateAdAccountBody } from '../src/resources/ads.js';
+import type { AdTreeResponse, CreateAdAccountBody, UpdateAdBody } from '../src/resources/ads.js';
 import type { ConversationAction, ListMessagesQuery, Message, MessageAttachmentKind, MessageStatus, SendInstagramMessageBody, SendMessageBody } from '../src/resources/messages.js';
 import { Adeli } from '../src/index.js';
 
@@ -188,3 +188,9 @@ async function requiredArguments(client: Adeli): Promise<void> {
 
 void knownResponseFields;
 void requiredArguments;
+
+const optOutEnhancements: UpdateAdBody = { adAccountId: 'act_1', enhancements: { advantagePlusCreative: 'OPT_OUT', features: { text_optimizations: 'OPT_IN' }, multiAdvertiserAds: 'OPT_OUT' }, confirmReview: true };
+void optOutEnhancements;
+type TreeAdCreative = NonNullable<AdTreeResponse['campaigns'][number]['adSets'][number]['ads'][number]['creative']>;
+const treeEnhancements: TreeAdCreative['enhancements'] = { multiAdvertiserAds: null, features: { video_auto_crop: 'OPT_OUT' } };
+void treeEnhancements;
