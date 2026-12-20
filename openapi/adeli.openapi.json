@@ -77,7 +77,7 @@
       "post": {
         "operationId": "createAgentSignup",
         "summary": "Sign up as an agent",
-        "description": "Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` if your user has given you one (or ask them for it); it is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.",
+        "description": "Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` only if your user has already given you one; don't ask them for it. It is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.",
         "tags": [
           "Agent sign-up"
         ],
@@ -24936,7 +24936,7 @@
       "get": {
         "operationId": "getAdTree",
         "summary": "Campaigns, ad sets (TikTok ad groups, LinkedIn campaigns), and ads for an ad account",
-        "description": "For LinkedIn, `campaigns` are campaign groups, `adSets` are campaigns, and `ads` are creatives. Meta trees are served from a copy at most five minutes old: `fetchedAt` is when Meta was asked, and `stale: true` marks an older copy served because Meta was rate limiting. Any change made through Adeli clears the copy.",
+        "description": "For LinkedIn, `campaigns` are campaign groups, `adSets` are campaigns, and `ads` are creatives. Meta trees are served from a copy at most five minutes old: `fetchedAt` is when Meta was asked, and `stale: true` marks an older copy served because Meta was rate limiting. Any change made through Adeli clears the copy. Meta campaigns and ad sets carry `budget` (whole currency units), `budgetType` (`daily` or `lifetime`) and `budgetRemaining`, all null on the level that does not hold the budget; Meta ads carry `creative` (thumbnail, image, video id, URL tags and copy).",
         "tags": [
           "Ads"
         ],
@@ -25001,6 +25001,19 @@
               "type": "string",
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
             }
+          },
+          {
+            "name": "includeVideoUrls",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "Meta: `true` adds `creative.videoUrl`, a playable link read live from Meta that expires within hours. Null when Meta does not share the video."
           },
           {
             "name": "refresh",
@@ -25206,6 +25219,32 @@
                               "null"
                             ]
                           },
+                          "budget": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "budgetType": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "daily",
+                                  "lifetime"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "budgetRemaining": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
                           "adSets": {
                             "type": "array",
                             "items": {
@@ -25287,6 +25326,26 @@
                                   ]
                                 },
                                 "budget": {
+                                  "type": [
+                                    "number",
+                                    "null"
+                                  ]
+                                },
+                                "budgetType": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "daily",
+                                        "lifetime"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "budgetRemaining": {
                                   "type": [
                                     "number",
                                     "null"
@@ -25376,6 +25435,79 @@
                                         "type": [
                                           "string",
                                           "null"
+                                        ]
+                                      },
+                                      "creative": {
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "properties": {
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "thumbnailUrl": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "imageUrl": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "videoId": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "videoUrl": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "urlTags": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "headline": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "body": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              },
+                                              "linkUrl": {
+                                                "type": [
+                                                  "string",
+                                                  "null"
+                                                ]
+                                              }
+                                            },
+                                            "required": [
+                                              "id",
+                                              "thumbnailUrl",
+                                              "imageUrl",
+                                              "videoId",
+                                              "urlTags",
+                                              "headline",
+                                              "body",
+                                              "linkUrl"
+                                            ]
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
                                         ]
                                       }
                                     },
@@ -26599,6 +26731,16 @@
             "description": "Omit to list forms; pass a form id to list its leads."
           },
           {
+            "name": "pageId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            },
+            "description": "Meta: list the forms on another Page from `GET /api/v1/ads/pages` instead of the connection's Page."
+          },
+          {
             "name": "refresh",
             "in": "query",
             "required": false,
@@ -26892,7 +27034,7 @@
       "post": {
         "operationId": "createCampaign",
         "summary": "Create a paused campaign",
-        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. A body without `objective` boosts a Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
@@ -27872,6 +28014,35 @@
                         "type": "string",
                         "pattern": "^\\d+$"
                       },
+                      "pageId": {
+                        "type": "string",
+                        "pattern": "^\\d+$"
+                      },
+                      "urlTags": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "dsa": {
+                        "type": "object",
+                        "properties": {
+                          "beneficiary": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "payor": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          }
+                        },
+                        "required": [
+                          "beneficiary",
+                          "payor"
+                        ],
+                        "additionalProperties": false
+                      },
                       "pixelId": {
                         "type": "string",
                         "pattern": "^\\d+$"
@@ -28576,7 +28747,8 @@
                                     "instagram_post",
                                     "image",
                                     "video",
-                                    "carousel"
+                                    "carousel",
+                                    "ad_copy"
                                   ]
                                 },
                                 "objective": {
@@ -29205,7 +29377,8 @@
                                 "instagram_post",
                                 "image",
                                 "video",
-                                "carousel"
+                                "carousel",
+                                "ad_copy"
                               ]
                             },
                             "objective": {
@@ -30336,7 +30509,7 @@
       "patch": {
         "operationId": "updateAdGroup",
         "summary": "Change an ad set (TikTok ad group, LinkedIn campaign)",
-        "description": "Meta: name, daily or lifetime budget (the type it already has), bid, start and end dates, and targeting (which replaces the whole spec). TikTok and LinkedIn: daily budget, end date or name. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "description": "Meta: name, daily or lifetime budget (the type it already has), bid, start and end dates, targeting (which replaces the whole spec), and the EU DSA beneficiary and payor. TikTok and LinkedIn: daily budget, end date or name. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
@@ -30857,6 +31030,26 @@
                         ],
                         "additionalProperties": false
                       },
+                      "dsa": {
+                        "type": "object",
+                        "properties": {
+                          "beneficiary": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          },
+                          "payor": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512
+                          }
+                        },
+                        "required": [
+                          "beneficiary",
+                          "payor"
+                        ],
+                        "additionalProperties": false
+                      },
                       "confirmLargeChange": {
                         "type": "boolean"
                       }
@@ -31126,6 +31319,744 @@
       }
     },
     "/api/v1/ads/ads/{adId}": {
+      "patch": {
+        "operationId": "updateAd",
+        "summary": "Change a Meta ad's name, copy, creative or URL tags",
+        "description": "Meta only. `name` renames the ad. `copy` changes only the words given (headline, body, description, button, link) on the current creative; `creative` replaces it; `urlTags` sets or (with null) removes the query parameters on every link. Meta never edits a creative in place, so these three make a new creative and move the ad onto it: the ad goes back through Meta's review, delivery can pause until it is approved, and learning may restart. They need `confirmReview: true`, without which the answer is `409 confirmation_required` and nothing changes. `copy` works on ads built from an image, video, carousel or photo; a boosted post's copy is the post's, so give a `creative` instead. One ad's creative may change four times an hour (`429 ads_change_limited`, `reason: creative_limit`). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "adId",
+            "in": "path",
+            "required": true,
+            "description": "Meta ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "pattern": "^act_\\d+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "copy": {
+                    "type": "object",
+                    "properties": {
+                      "headline": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "body": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2200
+                      },
+                      "description": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "callToAction": {
+                        "type": "string",
+                        "enum": [
+                          "LEARN_MORE",
+                          "SHOP_NOW",
+                          "SIGN_UP",
+                          "BOOK_NOW",
+                          "CONTACT_US",
+                          "DOWNLOAD",
+                          "GET_OFFER",
+                          "GET_QUOTE",
+                          "SUBSCRIBE",
+                          "WATCH_MORE",
+                          "APPLY_NOW",
+                          "ORDER_NOW",
+                          "BUY_NOW",
+                          "INSTALL_MOBILE_APP",
+                          "USE_APP",
+                          "DONATE_NOW",
+                          "GET_DIRECTIONS",
+                          "SEE_MENU",
+                          "PLAY_GAME",
+                          "LISTEN_NOW",
+                          "NO_BUTTON",
+                          "MESSAGE_PAGE",
+                          "INSTAGRAM_MESSAGE",
+                          "WHATSAPP_MESSAGE"
+                        ]
+                      },
+                      "linkUrl": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "creative": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "page_post"
+                          },
+                          "pagePostId": {
+                            "type": "string",
+                            "pattern": "^\\d+$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "pagePostId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "instagram_post"
+                          },
+                          "instagramMediaId": {
+                            "type": "string",
+                            "pattern": "^\\d+$"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "instagramMediaId"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "image"
+                          },
+                          "image": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uploadId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "uploadId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "format": "uri"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "headline": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "body": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2200
+                          },
+                          "description": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "callToAction": {
+                            "type": "string",
+                            "enum": [
+                              "LEARN_MORE",
+                              "SHOP_NOW",
+                              "SIGN_UP",
+                              "BOOK_NOW",
+                              "CONTACT_US",
+                              "DOWNLOAD",
+                              "GET_OFFER",
+                              "GET_QUOTE",
+                              "SUBSCRIBE",
+                              "WATCH_MORE",
+                              "APPLY_NOW",
+                              "ORDER_NOW",
+                              "BUY_NOW",
+                              "INSTALL_MOBILE_APP",
+                              "USE_APP",
+                              "DONATE_NOW",
+                              "GET_DIRECTIONS",
+                              "SEE_MENU",
+                              "PLAY_GAME",
+                              "LISTEN_NOW",
+                              "NO_BUTTON",
+                              "MESSAGE_PAGE",
+                              "INSTAGRAM_MESSAGE",
+                              "WHATSAPP_MESSAGE"
+                            ]
+                          },
+                          "linkUrl": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "image"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "video"
+                          },
+                          "video": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "uploadId": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                      }
+                                    },
+                                    "required": [
+                                      "uploadId"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "url": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "format": "uri"
+                                      }
+                                    },
+                                    "required": [
+                                      "url"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "videoId": {
+                                    "type": "string",
+                                    "pattern": "^\\d+$"
+                                  }
+                                },
+                                "required": [
+                                  "videoId"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "thumbnail": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "uploadId": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200
+                                  }
+                                },
+                                "required": [
+                                  "uploadId"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string",
+                                    "maxLength": 2000,
+                                    "format": "uri"
+                                  }
+                                },
+                                "required": [
+                                  "url"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "headline": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "body": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2200
+                          },
+                          "description": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 255
+                          },
+                          "callToAction": {
+                            "type": "string",
+                            "enum": [
+                              "LEARN_MORE",
+                              "SHOP_NOW",
+                              "SIGN_UP",
+                              "BOOK_NOW",
+                              "CONTACT_US",
+                              "DOWNLOAD",
+                              "GET_OFFER",
+                              "GET_QUOTE",
+                              "SUBSCRIBE",
+                              "WATCH_MORE",
+                              "APPLY_NOW",
+                              "ORDER_NOW",
+                              "BUY_NOW",
+                              "INSTALL_MOBILE_APP",
+                              "USE_APP",
+                              "DONATE_NOW",
+                              "GET_DIRECTIONS",
+                              "SEE_MENU",
+                              "PLAY_GAME",
+                              "LISTEN_NOW",
+                              "NO_BUTTON",
+                              "MESSAGE_PAGE",
+                              "INSTAGRAM_MESSAGE",
+                              "WHATSAPP_MESSAGE"
+                            ]
+                          },
+                          "linkUrl": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "video"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "carousel"
+                          },
+                          "body": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2200
+                          },
+                          "linkUrl": {
+                            "type": "string",
+                            "maxLength": 2000,
+                            "format": "uri"
+                          },
+                          "callToAction": {
+                            "type": "string",
+                            "enum": [
+                              "LEARN_MORE",
+                              "SHOP_NOW",
+                              "SIGN_UP",
+                              "BOOK_NOW",
+                              "CONTACT_US",
+                              "DOWNLOAD",
+                              "GET_OFFER",
+                              "GET_QUOTE",
+                              "SUBSCRIBE",
+                              "WATCH_MORE",
+                              "APPLY_NOW",
+                              "ORDER_NOW",
+                              "BUY_NOW",
+                              "INSTALL_MOBILE_APP",
+                              "USE_APP",
+                              "DONATE_NOW",
+                              "GET_DIRECTIONS",
+                              "SEE_MENU",
+                              "PLAY_GAME",
+                              "LISTEN_NOW",
+                              "NO_BUTTON",
+                              "MESSAGE_PAGE",
+                              "INSTAGRAM_MESSAGE",
+                              "WHATSAPP_MESSAGE"
+                            ]
+                          },
+                          "cards": {
+                            "minItems": 2,
+                            "maxItems": 10,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "image": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "uploadId": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "uploadId"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "url": {
+                                          "type": "string",
+                                          "maxLength": 2000,
+                                          "format": "uri"
+                                        }
+                                      },
+                                      "required": [
+                                        "url"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  ]
+                                },
+                                "headline": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 255
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 255
+                                },
+                                "linkUrl": {
+                                  "type": "string",
+                                  "maxLength": 2000,
+                                  "format": "uri"
+                                },
+                                "callToAction": {
+                                  "type": "string",
+                                  "enum": [
+                                    "LEARN_MORE",
+                                    "SHOP_NOW",
+                                    "SIGN_UP",
+                                    "BOOK_NOW",
+                                    "CONTACT_US",
+                                    "DOWNLOAD",
+                                    "GET_OFFER",
+                                    "GET_QUOTE",
+                                    "SUBSCRIBE",
+                                    "WATCH_MORE",
+                                    "APPLY_NOW",
+                                    "ORDER_NOW",
+                                    "BUY_NOW",
+                                    "INSTALL_MOBILE_APP",
+                                    "USE_APP",
+                                    "DONATE_NOW",
+                                    "GET_DIRECTIONS",
+                                    "SEE_MENU",
+                                    "PLAY_GAME",
+                                    "LISTEN_NOW",
+                                    "NO_BUTTON",
+                                    "MESSAGE_PAGE",
+                                    "INSTAGRAM_MESSAGE",
+                                    "WHATSAPP_MESSAGE"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "image"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "cards"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "instagramAccountId": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "urlTags": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "confirmReview": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                },
+                "required": [
+                  "adAccountId"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Change a Meta ad's headline",
+                  "value": {
+                    "adAccountId": "act_1234567890",
+                    "copy": {
+                      "headline": "Fresh roast, every Friday"
+                    },
+                    "confirmReview": true
+                  }
+                },
+                "urlTags": {
+                  "summary": "Add UTM tags to every link",
+                  "value": {
+                    "adAccountId": "act_1234567890",
+                    "urlTags": "utm_source=facebook&utm_medium=paid&utm_campaign=friday-roast",
+                    "confirmReview": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "adAccountId": {
+                      "type": "string"
+                    },
+                    "adId": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "creativeId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "previousCreativeId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "effectiveStatus": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "adAccountId",
+                    "adId",
+                    "updated",
+                    "creativeId",
+                    "previousCreativeId",
+                    "effectiveStatus"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "operationId": "deleteAd",
         "summary": "Delete a Meta ad",
@@ -31191,6 +32122,719 @@
         "responses": {
           "204": {
             "description": "No content"
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ads/ads/{adId}/copies": {
+      "post": {
+        "operationId": "copyAd",
+        "summary": "Copy a Meta ad",
+        "description": "Meta only. Makes a PAUSED copy of the ad, using the same creative, in its own ad set or `adSetId` in the same ad account, and names it `name` when given. A repeated Idempotency-Key answers with the first copy. A copy counts against the ad account's create limits (30 per five minutes, 100 per day). Nothing spends until setAdStatus activates it. Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "adId",
+            "in": "path",
+            "required": true,
+            "description": "Meta ad id.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d+$"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Required stable key for the copy."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "adAccountId": {
+                    "type": "string",
+                    "pattern": "^act_\\d+$"
+                  },
+                  "adSetId": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "adAccountId"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Copy a Meta ad into another ad set",
+                  "value": {
+                    "adAccountId": "act_1234567890",
+                    "adSetId": "120200000000000002",
+                    "name": "Friday roast — copy"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "campaign": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "profileId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "facebookConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "metaAdsConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "adAccountId": {
+                          "type": "string"
+                        },
+                        "pageId": {
+                          "type": "string"
+                        },
+                        "pagePostId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "page_post",
+                            "instagram_post",
+                            "image",
+                            "video",
+                            "carousel",
+                            "ad_copy"
+                          ]
+                        },
+                        "objective": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "idempotencyKey": {
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "adSetId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "creativeId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "adId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "paused",
+                            "active",
+                            "failed",
+                            "rolled_back",
+                            "deleted"
+                          ]
+                        },
+                        "failureReason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "profileId",
+                        "facebookConnectionId",
+                        "metaAdsConnectionId",
+                        "adAccountId",
+                        "pageId",
+                        "pagePostId",
+                        "source",
+                        "objective",
+                        "idempotencyKey",
+                        "campaignId",
+                        "adSetId",
+                        "creativeId",
+                        "adId",
+                        "status",
+                        "failureReason",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "objects": {
+                      "type": "object",
+                      "properties": {
+                        "campaignId": {
+                          "type": "string"
+                        },
+                        "adSetId": {
+                          "type": "string"
+                        },
+                        "creativeId": {
+                          "type": "string"
+                        },
+                        "adId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "campaignId",
+                        "adSetId",
+                        "creativeId",
+                        "adId"
+                      ]
+                    },
+                    "videoId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "reused": {
+                      "type": "object",
+                      "properties": {
+                        "campaign": {
+                          "type": "boolean"
+                        },
+                        "adSet": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "campaign",
+                        "adSet"
+                      ]
+                    },
+                    "preview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "format",
+                            "body",
+                            "url",
+                            "width",
+                            "height"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "campaign",
+                    "objects",
+                    "preview",
+                    "replayed"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "campaign": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "profileId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "facebookConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "metaAdsConnectionId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "adAccountId": {
+                          "type": "string"
+                        },
+                        "pageId": {
+                          "type": "string"
+                        },
+                        "pagePostId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "page_post",
+                            "instagram_post",
+                            "image",
+                            "video",
+                            "carousel",
+                            "ad_copy"
+                          ]
+                        },
+                        "objective": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "idempotencyKey": {
+                          "type": "string"
+                        },
+                        "campaignId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "adSetId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "creativeId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "adId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "paused",
+                            "active",
+                            "failed",
+                            "rolled_back",
+                            "deleted"
+                          ]
+                        },
+                        "failureReason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "profileId",
+                        "facebookConnectionId",
+                        "metaAdsConnectionId",
+                        "adAccountId",
+                        "pageId",
+                        "pagePostId",
+                        "source",
+                        "objective",
+                        "idempotencyKey",
+                        "campaignId",
+                        "adSetId",
+                        "creativeId",
+                        "adId",
+                        "status",
+                        "failureReason",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "objects": {
+                      "type": "object",
+                      "properties": {
+                        "campaignId": {
+                          "type": "string"
+                        },
+                        "adSetId": {
+                          "type": "string"
+                        },
+                        "creativeId": {
+                          "type": "string"
+                        },
+                        "adId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "campaignId",
+                        "adSetId",
+                        "creativeId",
+                        "adId"
+                      ]
+                    },
+                    "videoId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "reused": {
+                      "type": "object",
+                      "properties": {
+                        "campaign": {
+                          "type": "boolean"
+                        },
+                        "adSet": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "campaign",
+                        "adSet"
+                      ]
+                    },
+                    "preview": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "type": "string"
+                            },
+                            "body": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "format",
+                            "body",
+                            "url",
+                            "width",
+                            "height"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "replayed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "campaign",
+                    "objects",
+                    "preview",
+                    "replayed"
+                  ]
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request or provider failure",
@@ -31813,6 +33457,227 @@
                     "accountId",
                     "adAccountId",
                     "estimate"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ads/pages": {
+      "get": {
+        "operationId": "listAdPages",
+        "summary": "List the Facebook Pages Meta ads can run as",
+        "description": "Meta only. Every Page the Meta Ads connection's user can see. Pass a Page with `canAdvertise: true` as `pageId` when creating a campaign; `isDefault` marks the connection's own Page. Served from a copy at most fifteen minutes old.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          },
+          {
+            "name": "refresh",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "description": "`true` re-reads from Meta instead of Adeli's stored copy, at most once a minute."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "avatarUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "canAdvertise": {
+                            "type": "boolean"
+                          },
+                          "isDefault": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "username",
+                          "avatarUrl",
+                          "canAdvertise",
+                          "isDefault"
+                        ]
+                      }
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    },
+                    "stale": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "profileId",
+                    "pages",
+                    "fetchedAt"
                   ]
                 }
               }

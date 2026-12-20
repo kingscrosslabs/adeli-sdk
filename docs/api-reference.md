@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `d9823f02924b5834b6eccbdf588180029672601946371a1f42cfadfdcdc74385`
+- Candidate OpenAPI SHA-256: `824ecfd4648f9b9d17e93ba281a3654267f83f6c2ea8507244d55918a9a4c9e2`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -96,6 +96,9 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | ads | `listAdPixels(args: { readonly query: AdPixelsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdPixelsResponse>>` | GET | `/ads/pixels` | [api/ads/list-pixels](https://www.tryadeli.com/docs/api/ads/list-pixels) |
 | ads | `createAdPixel(args: { readonly query?: CreateAdPixelQuery; readonly body: CreateAdPixelBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateAdPixelResponse>>` | POST | `/ads/pixels` | [api/ads/create-pixel](https://www.tryadeli.com/docs/api/ads/create-pixel) |
 | ads | `sendAdEvents(args: { readonly query?: SendAdEventsQuery; readonly body: SendAdEventsBody }, options: RequestOptions = {}): Promise<ApiResponse<SendAdEventsResponse>>` | POST | `/ads/events` | [api/ads/send-events](https://www.tryadeli.com/docs/api/ads/send-events) |
+| ads | `listAdPages(args: { readonly query?: AdPagesQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<AdPagesResponse>>` | GET | `/ads/pages` | [api/ads/list-pages](https://www.tryadeli.com/docs/api/ads/list-pages) |
+| ads | `updateAd(args: { readonly path: UpdateAdPath; readonly query?: UpdateAdQuery; readonly body: UpdateAdBody }, options: RequestOptions = {}): Promise<ApiResponse<UpdateAdResponse>>` | PATCH | `/ads/ads/{adId}` | [api/ads/update-ad](https://www.tryadeli.com/docs/api/ads/update-ad) |
+| ads | `copyAd(args: { readonly path: CopyAdPath; readonly query?: CopyAdQuery; readonly body: CopyAdBody }, options: IdempotentOptions): Promise<ApiResponse<CopyAdResponse>>` | POST | `/ads/ads/{adId}/copies` | [api/ads/copy-ad](https://www.tryadeli.com/docs/api/ads/copy-ad) |
 | usage | `getUsage(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<UsageResponse>>` | GET | `/usage` | [api/usage/get-usage](https://www.tryadeli.com/docs/api/usage/get-usage) |
 | usage | `getXUsage(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<XUsageResponse>>` | GET | `/usage/x` | [pricing/x](https://www.tryadeli.com/docs/pricing/x) |
 | webhooks | `listWebhooks(args: { readonly query: ListWebhooksQuery }, options: RequestOptions = {}): Promise<ApiResponse<WebhooksResponse>>` | GET | `/webhooks` | [api/webhooks/list-webhooks](https://www.tryadeli.com/docs/api/webhooks/list-webhooks) |

@@ -75,6 +75,20 @@ export type SendAdEventsQuery = JsonQuery<'sendAdEvents'>;
 export type SendAdEventsBody = JsonBody<'sendAdEvents'>;
 export type AdConversionEvent = SendAdEventsBody['events'][number];
 export type SendAdEventsResponse = SuccessBody<'sendAdEvents'>;
+/** Meta Ads only: the Facebook Pages the connected user can run ads as; `isDefault` marks the Page the connection advertises as when `pageId` is left out. */
+export type AdPagesQuery = JsonQuery<'listAdPages'>;
+export type AdPagesResponse = SuccessBody<'listAdPages'>;
+export type AdPage = AdPagesResponse['pages'][number];
+/** Meta Ads only: rename an ad, change its copy, replace its creative or set its URL tags. A new creative sends the ad back to Meta's review, so `confirmReview: true` is required. */
+export type UpdateAdPath = Path<'updateAd'>;
+export type UpdateAdQuery = JsonQuery<'updateAd'>;
+export type UpdateAdBody = JsonBody<'updateAd'>;
+export type UpdateAdResponse = SuccessBody<'updateAd'>;
+/** Meta Ads only: duplicate an ad, paused, into its own ad set or another. */
+export type CopyAdPath = Path<'copyAd'>;
+export type CopyAdQuery = JsonQuery<'copyAd'>;
+export type CopyAdBody = JsonBody<'copyAd'>;
+export type CopyAdResponse = SuccessBody<'copyAd'>;
 
 function requiredIdempotency(options: IdempotentOptions | undefined): string {
   const key = options?.idempotencyKey;
@@ -115,4 +129,12 @@ export class AdsResource {
   createAdPixel(args: { readonly query?: CreateAdPixelQuery; readonly body: CreateAdPixelBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateAdPixelResponse>> { return this.transport.request({ operation: operations.createAdPixel, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
   /** Forwards 1–1,000 events to Meta's Conversions API. Never retried automatically; pass `eventId` so Meta deduplicates a resend. */
   sendAdEvents(args: { readonly query?: SendAdEventsQuery; readonly body: SendAdEventsBody }, options: RequestOptions = {}): Promise<ApiResponse<SendAdEventsResponse>> { return this.transport.request({ operation: operations.sendAdEvents, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  listAdPages(args: { readonly query?: AdPagesQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<AdPagesResponse>> { return this.transport.request({ operation: operations.listAdPages, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Never retried automatically. */
+  updateAd(args: { readonly path: UpdateAdPath; readonly query?: UpdateAdQuery; readonly body: UpdateAdBody }, options: RequestOptions = {}): Promise<ApiResponse<UpdateAdResponse>> { return this.transport.request({ operation: operations.updateAd, path: args.path, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Creates a paused copy. A repeat with the same `idempotencyKey` replays the first copy. */
+  copyAd(args: { readonly path: CopyAdPath; readonly query?: CopyAdQuery; readonly body: CopyAdBody }, options: IdempotentOptions): Promise<ApiResponse<CopyAdResponse>> {
+    const idempotencyKey = requiredIdempotency(options);
+    return this.transport.request({ operation: operations.copyAd, path: args.path, query: args.query, body: args.body, idempotencyKey, signal: options?.signal, timeoutMs: options?.timeoutMs });
+  }
 }
