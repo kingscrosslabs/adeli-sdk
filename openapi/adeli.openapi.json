@@ -25492,6 +25492,42 @@
                                                   "string",
                                                   "null"
                                                 ]
+                                              },
+                                              "enhancements": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "multiAdvertiserAds": {
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string",
+                                                        "enum": [
+                                                          "OPT_IN",
+                                                          "OPT_OUT"
+                                                        ]
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "features": {
+                                                    "type": "object",
+                                                    "propertyNames": {
+                                                      "type": "string"
+                                                    },
+                                                    "additionalProperties": {
+                                                      "type": "string",
+                                                      "enum": [
+                                                        "OPT_IN",
+                                                        "OPT_OUT"
+                                                      ]
+                                                    }
+                                                  }
+                                                },
+                                                "required": [
+                                                  "multiAdvertiserAds",
+                                                  "features"
+                                                ]
                                               }
                                             },
                                             "required": [
@@ -27034,7 +27070,7 @@
       "post": {
         "operationId": "createCampaign",
         "summary": "Create a paused campaign",
-        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply, which turn several of these on. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
@@ -28022,6 +28058,50 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 1024
+                      },
+                      "enhancements": {
+                        "type": "object",
+                        "properties": {
+                          "advantagePlusCreative": {
+                            "type": "string",
+                            "enum": [
+                              "OPT_IN",
+                              "OPT_OUT"
+                            ]
+                          },
+                          "features": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "adapt_to_placement",
+                                "add_text_overlay",
+                                "enhance_cta",
+                                "image_brightness_and_contrast",
+                                "image_templates",
+                                "image_touchups",
+                                "inline_comment",
+                                "text_optimizations",
+                                "video_auto_crop"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "string",
+                              "enum": [
+                                "OPT_IN",
+                                "OPT_OUT"
+                              ]
+                            }
+                          },
+                          "multiAdvertiserAds": {
+                            "type": "string",
+                            "enum": [
+                              "OPT_IN",
+                              "OPT_OUT"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
                       },
                       "dsa": {
                         "type": "object",
@@ -31321,8 +31401,8 @@
     "/api/v1/ads/ads/{adId}": {
       "patch": {
         "operationId": "updateAd",
-        "summary": "Change a Meta ad's name, copy, creative or URL tags",
-        "description": "Meta only. `name` renames the ad. `copy` changes only the words given (headline, body, description, button, link) on the current creative; `creative` replaces it; `urlTags` sets or (with null) removes the query parameters on every link. Meta never edits a creative in place, so these three make a new creative and move the ad onto it: the ad goes back through Meta's review, delivery can pause until it is approved, and learning may restart. They need `confirmReview: true`, without which the answer is `409 confirmation_required` and nothing changes. `copy` works on ads built from an image, video, carousel or photo; a boosted post's copy is the post's, so give a `creative` instead. One ad's creative may change four times an hour (`429 ads_change_limited`, `reason: creative_limit`). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "summary": "Change a Meta ad's name, copy, creative, URL tags or enhancements",
+        "description": "Meta only. `name` renames the ad. `copy` changes only the words given (headline, body, description, button, link) on the current creative; `creative` replaces it; `urlTags` sets or (with null) removes the query parameters on every link; `enhancements` changes the Advantage+ creative and multi-advertiser settings given, as on create. Meta never edits a creative in place, so these four make a new creative and move the ad onto it: the ad goes back through Meta's review, delivery can pause until it is approved, and learning may restart. They need `confirmReview: true`, without which the answer is `409 confirmation_required` and nothing changes. `copy` works on ads built from an image, video, carousel or photo; a boosted post's copy is the post's, so give a `creative` instead. Every new creative keeps the settings the ad's creative had for the enhancements not given. One ad's creative may change four times an hour (`429 ads_change_limited`, `reason: creative_limit`). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
@@ -31880,6 +31960,50 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "enhancements": {
+                    "type": "object",
+                    "properties": {
+                      "advantagePlusCreative": {
+                        "type": "string",
+                        "enum": [
+                          "OPT_IN",
+                          "OPT_OUT"
+                        ]
+                      },
+                      "features": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "enum": [
+                            "adapt_to_placement",
+                            "add_text_overlay",
+                            "enhance_cta",
+                            "image_brightness_and_contrast",
+                            "image_templates",
+                            "image_touchups",
+                            "inline_comment",
+                            "text_optimizations",
+                            "video_auto_crop"
+                          ]
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "OPT_IN",
+                            "OPT_OUT"
+                          ]
+                        }
+                      },
+                      "multiAdvertiserAds": {
+                        "type": "string",
+                        "enum": [
+                          "OPT_IN",
+                          "OPT_OUT"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
                   },
                   "confirmReview": {
                     "type": "boolean",
