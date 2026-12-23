@@ -1,0 +1,15 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Adeli SDK",
+  "description": "Official TypeScript SDK for Adeli, the unified social media and ads API (tryadeli.com): connect customers' accounts, publish, comments, DMs and analytics across Instagram, Facebook, TikTok, YouTube, X, LinkedIn and Bluesky, plus Meta, TikTok and LinkedIn ads. REST base URL https://app.tryadeli.com/api/v1.",
+  "folders": ["docs", "examples", "openapi"],
+  "excludeFolders": ["test", "test-plans", "scripts", ".changeset", ".github", "src"],
+  "excludeFiles": ["CHANGELOG.md", "maintenance.md", "releasing.md", "provenance.json"],
+  "rules": [
+    "Install with `npm install @adeli/sdk` and create the client with `new Adeli()`; it reads the API key from the ADELI_API_KEY environment variable.",
+    "The REST API lives at https://app.tryadeli.com/api/v1 and every request uses `Authorization: Bearer <API key>`. There is no api.adeli.com host and no X-API-Key header.",
+    "To check that a key works, call `adeli.getMe()` (GET /api/v1/me). It is read-only and touches no social platform.",
+    "Keep the API key on the server. Never hardcode it, log it, or send it to browser code.",
+    "Full API docs: https://www.tryadeli.com/docs. Machine-readable index: https://www.tryadeli.com/llms.txt."
+  ]
+}
