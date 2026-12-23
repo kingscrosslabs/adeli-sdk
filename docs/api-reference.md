@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `d1047d28a9d3f8d408eeb1b316e81b1a21a23cc68cfabd7d738aca761a982ca9`
+- Candidate OpenAPI SHA-256: `62997684334d82ad336479b05da67550565a632a11524cb9e2adb478a3dcfd7c`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -34,6 +34,7 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | posts | `deleteXPost(args: { readonly path: Path<'deleteXPost'>; readonly query: JsonQuery<'deleteXPost'> }, options: RequestOptions = {}): Promise<ApiResponse<DeletePostResponse>>` | DELETE | `/posts/x/{postId}` | [api/posts/delete-x-post](https://www.tryadeli.com/docs/api/posts/delete-x-post) |
 | posts | `deleteBlueskyPost(args: { readonly path: Path<'deleteBlueskyPost'>; readonly query: JsonQuery<'deleteBlueskyPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteBlueskyPost'>>>` | DELETE | `/posts/bluesky/{postId}` | [api/posts/delete-bluesky-post](https://www.tryadeli.com/docs/api/posts/delete-bluesky-post) |
 | posts | `deleteThreadsPost(args: { readonly path: Path<'deleteThreadsPost'>; readonly query: JsonQuery<'deleteThreadsPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteThreadsPost'>>>` | DELETE | `/posts/threads/{postId}` | [api/posts/delete-threads-post](https://www.tryadeli.com/docs/api/posts/delete-threads-post) |
+| posts | `deleteLinkedInPost(args: { readonly path: Path<'deleteLinkedInPost'>; readonly query: JsonQuery<'deleteLinkedInPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteLinkedInPost'>>>` | DELETE | `/posts/linkedin/{postId}` | [api/posts/delete-linkedin-post](https://www.tryadeli.com/docs/api/posts/delete-linkedin-post) |
 | posts | `getInstagramPostStatus(args: { readonly query: JsonQuery<'getInstagramPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<InstagramPostStatusResponse>>` | GET | `/posts/instagram/status` | [api/posts/get-instagram-publish-status](https://www.tryadeli.com/docs/api/posts/get-instagram-publish-status) |
 | posts | `listInstagramStories(args: { readonly query: ListInstagramStoriesQuery }, options: RequestOptions = {}): Promise<ApiResponse<InstagramStoriesResponse>>` | GET | `/posts/instagram/stories` | [api/posts/list-instagram-stories](https://www.tryadeli.com/docs/api/posts/list-instagram-stories) |
 | posts | `getFacebookPostStatus(args: { readonly query: JsonQuery<'getFacebookPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPostStatusResponse>>` | GET | `/posts/facebook/status` | [api/posts/get-facebook-video-status](https://www.tryadeli.com/docs/api/posts/get-facebook-video-status) |
@@ -81,6 +82,7 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | ads | `getAdTree(args: { readonly query: AdTreeQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdTreeResponse>>` | GET | `/ads/tree` | [api/ads/get-campaign-tree](https://www.tryadeli.com/docs/api/ads/get-campaign-tree) |
 | ads | `getAdInsights(args: { readonly query: AdInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdInsightsResponse>>` | GET | `/ads/insights` | [api/ads/get-insights](https://www.tryadeli.com/docs/api/ads/get-insights) |
 | ads | `listAdLeads(args: { readonly query?: AdLeadsQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<AdLeadsResponse>>` | GET | `/ads/leads` | [api/ads/list-leads](https://www.tryadeli.com/docs/api/ads/list-leads) |
+| ads | `createAdLeadForm(args: { readonly query?: CreateAdLeadFormQuery; readonly body: CreateAdLeadFormBody }, options: RequestOptions = {}): Promise<ApiResponse<AdLeadFormResponse>>` | POST | `/ads/leads/forms` | [api/ads/create-lead-form](https://www.tryadeli.com/docs/api/ads/create-lead-form) |
 | ads | `createCampaign(args: { readonly query?: CreateCampaignQuery; readonly body: CreateCampaignBody }, options: IdempotentOptions): Promise<ApiResponse<CampaignResponse>>` | POST | `/ads/campaigns` | [api/ads/create-campaign](https://www.tryadeli.com/docs/api/ads/create-campaign) |
 | ads | `deleteCampaign(args: { readonly path: DeleteCampaignPath; readonly query: JsonQuery<'deleteCampaign'> }, options: RequestOptions = {}): Promise<ApiResponse<undefined>>` | DELETE | `/ads/campaigns/{campaignId}` | [api/ads/delete-campaign](https://www.tryadeli.com/docs/api/ads/delete-campaign) |
 | ads | `setAdStatus(args: { readonly query?: JsonQuery<'setAdStatus'>; readonly body: SetAdStatusBody }, options: RequestOptions = {}): Promise<ApiResponse<AdStatusResponse>>` | PUT | `/ads/status` | [api/ads/update-status](https://www.tryadeli.com/docs/api/ads/update-status) |

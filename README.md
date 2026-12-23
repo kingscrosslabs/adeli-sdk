@@ -335,6 +335,7 @@ See [`examples/`](https://github.com/kingscrosslabs/adeli-sdk/tree/main/examples
 | X          |   ✅    |   ✅    |           |          |          |     |
 | Bluesky    |   ✅    |   ✅    |           |          |          |     |
 | Threads    |   ✅    |   ✅    |    ✅     |          |          |     |
+| LinkedIn   |   ✅    |   ✅    |    ✅     |    ✅    |          |     |
 | Meta Ads   |   ✅    |         |           |          |          | ✅  |
 | TikTok Ads |   ✅    |         |           |          |          | ✅  |
 | LinkedIn Ads |   ✅    |         |           |          |          | ✅  |

@@ -65,7 +65,7 @@
     },
     {
       "name": "Ads",
-      "description": "Meta, TikTok and LinkedIn ad accounts, campaigns (Meta: any objective, with targeting and a new creative), targeting search, insights, and Meta leads, through a profile's Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account, which are separate from its Facebook Pages, TikTok and LinkedIn accounts."
+      "description": "Meta, TikTok and LinkedIn ad accounts, campaigns (Meta: any objective, with targeting and a new creative), targeting search, insights, and Meta lead forms and leads, through a profile's Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account, which are separate from its Facebook Pages, TikTok and LinkedIn accounts."
     },
     {
       "name": "Usage",
@@ -12627,6 +12627,114 @@
         }
       }
     },
+    "/api/v1/posts/linkedin/{postId}": {
+      "delete": {
+        "operationId": "deleteLinkedInPost",
+        "summary": "Delete a LinkedIn post",
+        "description": "Deletes a post from a connected LinkedIn personal profile or Page. `postId` is the post's URN (`providerId`), URL-encoded. It cannot be undone.",
+        "tags": [
+          "Posts"
+        ],
+        "parameters": [
+          {
+            "name": "postId",
+            "in": "path",
+            "required": true,
+            "description": "The provider's post id.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "providerId": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "platform": {
+                      "type": "string",
+                      "const": "linkedin"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "accountId",
+                    "providerId",
+                    "deleted",
+                    "platform"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/posts/instagram/status": {
       "get": {
         "operationId": "getInstagramPostStatus",
@@ -14019,7 +14127,8 @@
                 "instagram",
                 "facebook",
                 "tiktok",
-                "youtube"
+                "youtube",
+                "linkedin"
               ]
             }
           },
@@ -14048,8 +14157,8 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_.-]+$"
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9_.:(),-]+$"
             }
           },
           {
@@ -14076,7 +14185,8 @@
                         "instagram",
                         "facebook",
                         "tiktok",
-                        "youtube"
+                        "youtube",
+                        "linkedin"
                       ]
                     },
                     "accountId": {
@@ -14469,7 +14579,8 @@
                       "instagram",
                       "facebook",
                       "tiktok",
-                      "youtube"
+                      "youtube",
+                      "linkedin"
                     ]
                   },
                   "accountId": {
@@ -14483,14 +14594,14 @@
                   "postId": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_.-]+$"
+                    "maxLength": 160,
+                    "pattern": "^[A-Za-z0-9_.:(),-]+$"
                   },
                   "parentId": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_.-]+$"
+                    "maxLength": 160,
+                    "pattern": "^[A-Za-z0-9_.:(),-]+$"
                   },
                   "message": {
                     "type": "string",
@@ -14533,7 +14644,8 @@
                         "instagram",
                         "facebook",
                         "tiktok",
-                        "youtube"
+                        "youtube",
+                        "linkedin"
                       ]
                     },
                     "accountId": {
@@ -14764,8 +14876,8 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_.-]+$"
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9_.:(),-]+$"
             }
           }
         ],
@@ -14782,7 +14894,8 @@
                       "instagram",
                       "facebook",
                       "tiktok",
-                      "youtube"
+                      "youtube",
+                      "linkedin"
                     ]
                   },
                   "accountId": {
@@ -14796,8 +14909,8 @@
                   "postId": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 128,
-                    "pattern": "^[A-Za-z0-9_.-]+$"
+                    "maxLength": 160,
+                    "pattern": "^[A-Za-z0-9_.:(),-]+$"
                   },
                   "hidden": {
                     "type": "boolean"
@@ -14839,7 +14952,8 @@
                         "instagram",
                         "facebook",
                         "tiktok",
-                        "youtube"
+                        "youtube",
+                        "linkedin"
                       ]
                     },
                     "accountId": {
@@ -14975,8 +15089,8 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 128,
-              "pattern": "^[A-Za-z0-9_.-]+$"
+              "maxLength": 160,
+              "pattern": "^[A-Za-z0-9_.:(),-]+$"
             }
           },
           {
@@ -14989,7 +15103,8 @@
                 "instagram",
                 "facebook",
                 "tiktok",
-                "youtube"
+                "youtube",
+                "linkedin"
               ]
             }
           },
@@ -27066,11 +27181,506 @@
         }
       }
     },
+    "/api/v1/ads/leads/forms": {
+      "post": {
+        "operationId": "createAdLeadForm",
+        "summary": "Create a lead form (instant form) on a Meta Page",
+        "description": "Meta only. Creates the form on the Meta Ads account's Page, or on `pageId` from `GET /api/v1/ads/pages`, and returns it as `GET /api/v1/ads/leads` lists it. Pass `form.id` as `leadFormId` when creating a lead-generation campaign. Meta can't edit a form after it is created, only archive it in Meta Business Suite, so check the questions, privacy policy and thank-you screen first. A Page that hasn't accepted Meta's Lead Ads Terms answers `422 lead_terms_not_accepted` with the `acceptUrl` a Page admin must open. At most 20 forms per Page per day: on `ads_change_limited`, wait `retryAfterSeconds`.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageId": {
+                    "description": "A Page from GET /api/v1/ads/pages. Defaults to the connection's Page.",
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The form's name in Meta's tools; people filling it in don't see it."
+                  },
+                  "questions": {
+                    "minItems": 1,
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "FULL_NAME",
+                                "FIRST_NAME",
+                                "LAST_NAME",
+                                "EMAIL",
+                                "PHONE",
+                                "CITY",
+                                "STATE",
+                                "ZIP",
+                                "POST_CODE",
+                                "COUNTRY",
+                                "STREET_ADDRESS",
+                                "DATE_OF_BIRTH",
+                                "GENDER",
+                                "JOB_TITLE",
+                                "COMPANY_NAME",
+                                "WORK_EMAIL",
+                                "WORK_PHONE_NUMBER"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "CUSTOM"
+                            },
+                            "key": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9_]{1,50}$",
+                              "description": "Names the answer in each lead's fields."
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "description": "The question as the person sees it."
+                            },
+                            "options": {
+                              "description": "Makes the question multiple choice. Omit for a short-answer question.",
+                              "minItems": 2,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9_]{1,50}$"
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The answer as the person sees it."
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "key",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "description": "Prefilled types such as FULL_NAME, EMAIL and PHONE, and CUSTOM questions, in the order asked."
+                  },
+                  "privacyPolicy": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      },
+                      "linkText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "thankYouPage": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "body": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "buttonType": {
+                        "type": "string",
+                        "enum": [
+                          "VIEW_WEBSITE",
+                          "CALL_BUSINESS",
+                          "DOWNLOAD"
+                        ]
+                      },
+                      "buttonText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30,
+                        "description": "The button's label. Meta requires it."
+                      },
+                      "websiteUrl": {
+                        "description": "Required with VIEW_WEBSITE and DOWNLOAD.",
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      },
+                      "businessPhoneNumber": {
+                        "description": "Required with CALL_BUSINESS.",
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{6,14}$"
+                      },
+                      "countryCode": {
+                        "description": "The phone number's country, such as US. Required with CALL_BUSINESS.",
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body",
+                      "buttonType",
+                      "buttonText"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "locale": {
+                    "description": "The form's language, such as EN_US or ES_LA. Defaults to EN_US.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}_[A-Z]{2}$"
+                  },
+                  "intro": {
+                    "description": "The intro screen before the questions.",
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "content": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "style": {
+                        "type": "string",
+                        "enum": [
+                          "PARAGRAPH",
+                          "LIST"
+                        ]
+                      },
+                      "buttonText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "higherIntent": {
+                    "description": "Adds a review screen before submitting, for fewer but more committed leads.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "questions",
+                  "privacyPolicy",
+                  "thankYouPage"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "A quote request form",
+                  "value": {
+                    "name": "December catering quotes",
+                    "questions": [
+                      {
+                        "type": "FULL_NAME"
+                      },
+                      {
+                        "type": "EMAIL"
+                      },
+                      {
+                        "type": "PHONE"
+                      },
+                      {
+                        "type": "CUSTOM",
+                        "key": "guests",
+                        "label": "How many guests?",
+                        "options": [
+                          {
+                            "key": "under_20",
+                            "value": "Under 20"
+                          },
+                          {
+                            "key": "20_50",
+                            "value": "20 to 50"
+                          },
+                          {
+                            "key": "over_50",
+                            "value": "Over 50"
+                          }
+                        ]
+                      }
+                    ],
+                    "privacyPolicy": {
+                      "url": "https://acmecoffee.example/privacy",
+                      "linkText": "Privacy policy"
+                    },
+                    "thankYouPage": {
+                      "title": "Thanks, we'll be in touch",
+                      "body": "Expect a quote within one business day.",
+                      "buttonType": "VIEW_WEBSITE",
+                      "buttonText": "See the menu",
+                      "websiteUrl": "https://acmecoffee.example/catering"
+                    },
+                    "locale": "EN_US"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pageId": {
+                      "type": "string"
+                    },
+                    "form": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "leadsCount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "status",
+                        "leadsCount",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "profileId",
+                    "pageId",
+                    "form"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ads/campaigns": {
       "post": {
         "operationId": "createCampaign",
         "summary": "Create a paused campaign",
-        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply, which turn several of these on. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
