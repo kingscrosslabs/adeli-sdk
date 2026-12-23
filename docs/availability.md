@@ -13,7 +13,7 @@ The SDK types the whole public contract, but not every operation is live on ever
 | `x` | Connect, profile, publishing, refresh | — |
 | `bluesky` | Connect, profile, publishing | — |
 | `threads` | Connect, profile, `listPosts`, publishing, deleting posts, analytics, refresh | — |
-| `linkedin` | Connect (personal profile or Page), profile, publishing, analytics | — |
+| `linkedin` | Connect (personal profile or Page), profile, publishing, deleting posts, analytics, Page comments | — |
 | `meta_ads` | Connect, Page selection, and every `client.ads` operation | — |
 | `tiktok_ads` | Connect and every `client.ads` operation TikTok supports | — |
 | `linkedin_ads` | Connect and the `client.ads` operations LinkedIn supports | — |

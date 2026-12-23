@@ -122,6 +122,10 @@ export class PostsResource {
   deleteThreadsPost(args: { readonly path: Path<'deleteThreadsPost'>; readonly query: JsonQuery<'deleteThreadsPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteThreadsPost'>>> {
     return this.transport.request({ operation: operations.deleteThreadsPost, path: args.path, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });
   }
+  /** Delete a LinkedIn post by its URN (`urn:li:share:…` or `urn:li:ugcPost:…`), authored by the connected Page or personal profile. */
+  deleteLinkedInPost(args: { readonly path: Path<'deleteLinkedInPost'>; readonly query: JsonQuery<'deleteLinkedInPost'> }, options: RequestOptions = {}): Promise<ApiResponse<SuccessBody<'deleteLinkedInPost'>>> {
+    return this.transport.request({ operation: operations.deleteLinkedInPost, path: args.path, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });
+  }
   getInstagramPostStatus(args: { readonly query: JsonQuery<'getInstagramPostStatus'> }, options: RequestOptions = {}): Promise<ApiResponse<InstagramPostStatusResponse>> {
     return this.transport.request({ operation: operations.getInstagramPostStatus, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs });
   }

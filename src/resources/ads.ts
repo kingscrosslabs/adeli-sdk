@@ -29,6 +29,9 @@ export type AdAccountResponse = SuccessBody<'getAdAccount'>;
 export type AdTreeResponse = SuccessBody<'getAdTree'>;
 export type AdInsightsResponse = SuccessBody<'getAdInsights'>;
 export type AdLeadsResponse = SuccessBody<'listAdLeads'>;
+export type CreateAdLeadFormQuery = JsonQuery<'createAdLeadForm'>;
+export type CreateAdLeadFormBody = JsonBody<'createAdLeadForm'>;
+export type AdLeadFormResponse = SuccessBody<'createAdLeadForm'>;
 export type CampaignResponse = SuccessBody<'createCampaign'>;
 export type AdStatusResponse = SuccessBody<'setAdStatus'>;
 /** A Meta ad set's name, budget, bid, dates or targeting; a TikTok ad group's, or LinkedIn campaign's, budget, end date or name. */
@@ -109,6 +112,8 @@ export class AdsResource {
   getAdTree(args: { readonly query: AdTreeQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdTreeResponse>> { return this.transport.request({ operation: operations.getAdTree, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
   getAdInsights(args: { readonly query: AdInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdInsightsResponse>> { return this.transport.request({ operation: operations.getAdInsights, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
   listAdLeads(args: { readonly query?: AdLeadsQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<AdLeadsResponse>> { return this.transport.request({ operation: operations.listAdLeads, query: args.query, signal: options.signal, timeoutMs: options.timeoutMs }); }
+  /** Meta only. Creates a lead form (instant form) on the ad account's Page, or on `body.pageId`. Meta can't edit a form after it is created. Never retried automatically. */
+  createAdLeadForm(args: { readonly query?: CreateAdLeadFormQuery; readonly body: CreateAdLeadFormBody }, options: RequestOptions = {}): Promise<ApiResponse<AdLeadFormResponse>> { return this.transport.request({ operation: operations.createAdLeadForm, query: args.query, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs }); }
   createCampaign(args: { readonly query?: CreateCampaignQuery; readonly body: CreateCampaignBody }, options: IdempotentOptions): Promise<ApiResponse<CampaignResponse>> {
     const idempotencyKey = requiredIdempotency(options);
     return this.transport.request({ operation: operations.createCampaign, query: args.query, body: args.body, idempotencyKey, signal: options?.signal, timeoutMs: options?.timeoutMs });

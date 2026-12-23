@@ -428,6 +428,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/posts/linkedin/{postId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a LinkedIn post
+         * @description Deletes a post from a connected LinkedIn personal profile or Page. `postId` is the post's URN (`providerId`), URL-encoded. It cannot be undone.
+         */
+        delete: operations["deleteLinkedInPost"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts/instagram/status": {
         parameters: {
             query?: never;
@@ -1151,6 +1171,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ads/leads/forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a lead form (instant form) on a Meta Page
+         * @description Meta only. Creates the form on the Meta Ads account's Page, or on `pageId` from `GET /api/v1/ads/pages`, and returns it as `GET /api/v1/ads/leads` lists it. Pass `form.id` as `leadFormId` when creating a lead-generation campaign. Meta can't edit a form after it is created, only archive it in Meta Business Suite, so check the questions, privacy policy and thank-you screen first. A Page that hasn't accepted Meta's Lead Ads Terms answers `422 lead_terms_not_accepted` with the `acceptUrl` a Page admin must open. At most 20 forms per Page per day: on `ads_change_limited`, wait `retryAfterSeconds`.
+         */
+        post: operations["createAdLeadForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ads/campaigns": {
         parameters: {
             query?: never;
@@ -1162,7 +1202,7 @@ export interface paths {
         put?: never;
         /**
          * Create a paused campaign
-         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply, which turn several of these on. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
+         * @description Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.
          */
         post: operations["createCampaign"];
         delete?: never;
@@ -6378,6 +6418,68 @@ export interface operations {
             };
         };
     };
+    deleteLinkedInPost: {
+        parameters: {
+            query: {
+                accountId: string;
+                profileId?: string;
+            };
+            header?: never;
+            path: {
+                /** @description The provider's post id. */
+                postId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** Format: uuid */
+                        accountId: string;
+                        providerId: string;
+                        /** @constant */
+                        deleted: true;
+                        /** @constant */
+                        platform: "linkedin";
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     getInstagramPostStatus: {
         parameters: {
             query: {
@@ -7029,7 +7131,7 @@ export interface operations {
     listComments: {
         parameters: {
             query: {
-                platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                 accountId: string;
                 profileId?: string;
                 postId?: string;
@@ -7049,7 +7151,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -7198,7 +7300,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                    platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                     /** Format: uuid */
                     accountId: string;
                     /** Format: uuid */
@@ -7218,7 +7320,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -7341,7 +7443,7 @@ export interface operations {
     deleteComment: {
         parameters: {
             query: {
-                platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                 accountId: string;
                 profileId?: string;
                 banAuthor?: "true" | "false";
@@ -7450,7 +7552,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                    platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                     /** Format: uuid */
                     accountId: string;
                     /** Format: uuid */
@@ -7470,7 +7572,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        platform: "instagram" | "facebook" | "tiktok" | "youtube";
+                        platform: "instagram" | "facebook" | "tiktok" | "youtube" | "linkedin";
                         /** Format: uuid */
                         accountId: string;
                         /** Format: uuid */
@@ -12336,6 +12438,181 @@ export interface operations {
                         }[];
                         /** Format: date-time */
                         fetchedAt: string;
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connection lacks a permission or provider-confirmed resource */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PermissionRequiredError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Provider quota or rate limit exhausted */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createAdLeadForm: {
+        parameters: {
+            query?: {
+                /** @description The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted. */
+                accountId?: string;
+                /** @description The profile whose ads account to use, when no `accountId` is given. */
+                profileId?: string;
+                /** @description Needed only when the profile has more than one ad network connected and no `accountId` is given. */
+                platform?: "meta_ads" | "tiktok_ads" | "linkedin_ads";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A Page from GET /api/v1/ads/pages. Defaults to the connection's Page. */
+                    pageId?: string;
+                    /** @description The form's name in Meta's tools; people filling it in don't see it. */
+                    name: string;
+                    /** @description Prefilled types such as FULL_NAME, EMAIL and PHONE, and CUSTOM questions, in the order asked. */
+                    questions: ({
+                        /** @enum {string} */
+                        type: "FULL_NAME" | "FIRST_NAME" | "LAST_NAME" | "EMAIL" | "PHONE" | "CITY" | "STATE" | "ZIP" | "POST_CODE" | "COUNTRY" | "STREET_ADDRESS" | "DATE_OF_BIRTH" | "GENDER" | "JOB_TITLE" | "COMPANY_NAME" | "WORK_EMAIL" | "WORK_PHONE_NUMBER";
+                    } | {
+                        /** @constant */
+                        type: "CUSTOM";
+                        /** @description Names the answer in each lead's fields. */
+                        key: string;
+                        /** @description The question as the person sees it. */
+                        label: string;
+                        /** @description Makes the question multiple choice. Omit for a short-answer question. */
+                        options?: {
+                            key: string;
+                            /** @description The answer as the person sees it. */
+                            value: string;
+                        }[];
+                    })[];
+                    privacyPolicy: {
+                        /** Format: uri */
+                        url: string;
+                        linkText?: string;
+                    };
+                    thankYouPage: {
+                        title: string;
+                        body: string;
+                        /** @enum {string} */
+                        buttonType: "VIEW_WEBSITE" | "CALL_BUSINESS" | "DOWNLOAD";
+                        /** @description The button's label. Meta requires it. */
+                        buttonText: string;
+                        /**
+                         * Format: uri
+                         * @description Required with VIEW_WEBSITE and DOWNLOAD.
+                         */
+                        websiteUrl?: string;
+                        /** @description Required with CALL_BUSINESS. */
+                        businessPhoneNumber?: string;
+                        /** @description The phone number's country, such as US. Required with CALL_BUSINESS. */
+                        countryCode?: string;
+                    };
+                    /** @description The form's language, such as EN_US or ES_LA. Defaults to EN_US. */
+                    locale?: string;
+                    /** @description The intro screen before the questions. */
+                    intro?: {
+                        title: string;
+                        content: string[];
+                        /** @enum {string} */
+                        style?: "PARAGRAPH" | "LIST";
+                        buttonText?: string;
+                    };
+                    /** @description Adds a review screen before submitting, for fewer but more committed leads. */
+                    higherIntent?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        platform: "meta_ads";
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        pageId: string;
+                        form: {
+                            id: string;
+                            name: string;
+                            status: string | null;
+                            leadsCount: number | null;
+                            createdAt: string | null;
+                        };
                     };
                 };
             };
