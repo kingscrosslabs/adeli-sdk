@@ -56,8 +56,11 @@ export interface OperationMetadata {
   readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   readonly path: string;
   readonly retry: RetryClass;
-  /** `none` sends no `Authorization` header: the one such operation is `createAgentSignup`. */
-  readonly auth?: 'none';
+  /**
+   * Defaults to the client's API key. `none` sends no `Authorization` header (only `createAgentSignup`).
+   * `signup-token` sends the request's `bearerToken` (an agent sign-up's `signupToken`) instead of an API key.
+   */
+  readonly auth?: 'none' | 'signup-token';
   /** Operation-level fallback (for example, uploads); explicit call/client timeouts take precedence. */
   readonly defaultTimeoutMs?: number;
 }
@@ -68,4 +71,6 @@ export interface TransportRequest<B = unknown> extends RequestOptions {
   readonly query?: QueryParams | undefined;
   readonly body?: B | MultipartBody | undefined;
   readonly idempotencyKey?: string | undefined;
+  /** The bearer credential for an `auth: 'signup-token'` operation. Redacted from errors like an API key. */
+  readonly bearerToken?: string | undefined;
 }

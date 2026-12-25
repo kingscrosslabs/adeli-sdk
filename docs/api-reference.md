@@ -5,15 +5,16 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `d1047d28a9d3f8d408eeb1b316e81b1a21a23cc68cfabd7d738aca761a982ca9`
+- Candidate OpenAPI SHA-256: `b44b7a00a56f2ad3f415f2b11503656f265c964fe3b55a695f2d5e6578bd437b`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
 | --- | --- | --- | --- | --- |
 | Adeli | `getMe(args: { readonly query?: GetMeQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<Identity>>` | GET | `/me` | [api/me](https://www.tryadeli.com/docs/api/me) |
-| Adeli | `createAgentSignup(args: { readonly body: CreateAgentSignupBody }, options: AgentSignupOptions = {}): Promise<AgentSignupResult>` | POST | `/agent-signups` | [api/agent-signups/create-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/create-agent-signup) |
-| agent-signup | `getAgentSignup(_args: Record<never, never> = {}, options: RequestOptions = {}): Promise<ApiResponse<AgentSignupStatus>>` | GET | `/agent-signup` | [api/agent-signups/get-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/get-agent-signup) |
-| agent-signup | `updateAgentSignup(args: { readonly body: UpdateAgentSignupBody }, options: RequestOptions = {}): Promise<ApiResponse<UpdatedAgentSignup>>` | PUT | `/agent-signup` | [api/agent-signups/update-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/update-agent-signup) |
+| Adeli | `createAgentSignup(args: { readonly body: CreateAgentSignupBody }, options: AgentSignupOptions = {}): Promise<ApiResponse<AgentSignup>>` | POST | `/agent-signups` | [api/agent-signups/create-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/create-agent-signup) |
+| Adeli | `getAgentSignup(args: AgentSignupCredentials, options: AgentSignupRequestOptions = {}): Promise<ApiResponse<AgentSignupStatus>>` | GET | `/agent-signups/{signupId}` | [api/agent-signups/get-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/get-agent-signup) |
+| Adeli | `updateAgentSignup(args: AgentSignupCredentials & { readonly body: UpdateAgentSignupBody }, options: AgentSignupRequestOptions = {}): Promise<ApiResponse<UpdatedAgentSignup>>` | PUT | `/agent-signups/{signupId}` | [api/agent-signups/update-agent-signup](https://www.tryadeli.com/docs/api/agent-signups/update-agent-signup) |
+| Adeli | `collectAgentSignupApiKey(args: AgentSignupCredentials, options: AgentSignupRequestOptions = {}): Promise<ApiResponse<AgentSignupApiKeyResult>>` | POST | `/agent-signups/{signupId}/api-key` | [api/agent-signups/collect-agent-signup-api-key](https://www.tryadeli.com/docs/api/agent-signups/collect-agent-signup-api-key) |
 | profiles | `listProfiles(_args: EmptyArgs = {}, options: RequestOptions = {}): Promise<ApiResponse<ListProfilesResponse>>` | GET | `/profiles` | [api/profiles/list-profiles](https://www.tryadeli.com/docs/api/profiles/list-profiles) |
 | profiles | `createProfile(args: { readonly body: CreateProfileBody }, options: RequestOptions & { readonly idempotencyKey?: string } = {}): Promise<ApiResponse<Profile>>` | POST | `/profiles` | [api/profiles/create-profile](https://www.tryadeli.com/docs/api/profiles/create-profile) |
 | profiles | `getProfile(args: { readonly path: ProfilePath }, options: RequestOptions = {}): Promise<ApiResponse<Profile>>` | GET | `/profiles/{profileId}` | [api/profiles/get-profile](https://www.tryadeli.com/docs/api/profiles/get-profile) |
@@ -81,6 +82,7 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | ads | `getAdTree(args: { readonly query: AdTreeQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdTreeResponse>>` | GET | `/ads/tree` | [api/ads/get-campaign-tree](https://www.tryadeli.com/docs/api/ads/get-campaign-tree) |
 | ads | `getAdInsights(args: { readonly query: AdInsightsQuery }, options: RequestOptions = {}): Promise<ApiResponse<AdInsightsResponse>>` | GET | `/ads/insights` | [api/ads/get-insights](https://www.tryadeli.com/docs/api/ads/get-insights) |
 | ads | `listAdLeads(args: { readonly query?: AdLeadsQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<AdLeadsResponse>>` | GET | `/ads/leads` | [api/ads/list-leads](https://www.tryadeli.com/docs/api/ads/list-leads) |
+| ads | `createAdLeadForm(args: { readonly query?: CreateAdLeadFormQuery; readonly body: CreateAdLeadFormBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateAdLeadFormResponse>>` | POST | `/ads/leads/forms` | [api/ads/create-lead-form](https://www.tryadeli.com/docs/api/ads/create-lead-form) |
 | ads | `createCampaign(args: { readonly query?: CreateCampaignQuery; readonly body: CreateCampaignBody }, options: IdempotentOptions): Promise<ApiResponse<CampaignResponse>>` | POST | `/ads/campaigns` | [api/ads/create-campaign](https://www.tryadeli.com/docs/api/ads/create-campaign) |
 | ads | `deleteCampaign(args: { readonly path: DeleteCampaignPath; readonly query: JsonQuery<'deleteCampaign'> }, options: RequestOptions = {}): Promise<ApiResponse<undefined>>` | DELETE | `/ads/campaigns/{campaignId}` | [api/ads/delete-campaign](https://www.tryadeli.com/docs/api/ads/delete-campaign) |
 | ads | `setAdStatus(args: { readonly query?: JsonQuery<'setAdStatus'>; readonly body: SetAdStatusBody }, options: RequestOptions = {}): Promise<ApiResponse<AdStatusResponse>>` | PUT | `/ads/status` | [api/ads/update-status](https://www.tryadeli.com/docs/api/ads/update-status) |
