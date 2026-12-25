@@ -1,8 +1,8 @@
 {
-  "source": "adeli-core-working-tree",
+  "source": "adeli feat/agent-signup-key-on-claim",
   "specUrl": "candidate file",
-  "retrievedAt": "2026-12-20T15:57:22.847Z",
-  "sha256": "d1047d28a9d3f8d408eeb1b316e81b1a21a23cc68cfabd7d738aca761a982ca9",
+  "retrievedAt": "2026-12-25T21:34:54.959Z",
+  "sha256": "b44b7a00a56f2ad3f415f2b11503656f265c964fe3b55a695f2d5e6578bd437b",
   "upstreamCommit": null,
   "status": "candidate-unreleased"
 }

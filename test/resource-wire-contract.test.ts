@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import * as Ajv2020Module from '@redocly/ajv/dist/2020.js';
 import type { ApiResponse, RequestOptions } from '../src/index.js';
-import { Adeli } from '../src/index.js';
+import { Adeli, AuthenticationError, CancellationError, ConfigurationError, RateLimitError, TimeoutError } from '../src/index.js';
 
 /**
  * Wire fixtures mirror the approved public API response schemas and handler
@@ -24,6 +24,9 @@ const publication = { id, profileId: id, status: 'partial', progress: 1, statusU
   { id: '00000000-0000-0000-0000-000000000003', platform: 'tiktok', accountId: id, status: 'failed', attempts: 1, result: null, error: { code: 'provider_error', message: 'TikTok rejected the video' } },
 ] };
 const unclaimed = { status: 'unclaimed', url: 'https://app.tryadeli.com/claim/token', expiresAt: '2026-01-08T00:00:00.000Z', contactEmail: null, emailed: false };
+const signupToken = 'ast_wire_signup_token';
+const signupLimits = { plan: 'free', profiles: 1, posts: 10, comments: 100, messages: 100 };
+const leadFormBody = { name: 'Quote request', questions: [{ type: 'FULL_NAME' as const }, { type: 'EMAIL' as const }], privacyPolicy: { url: 'https://shop.example/privacy' }, thankYouPage: { title: 'Thanks', body: 'We will be in touch', buttonType: 'VIEW_WEBSITE' as const, buttonText: 'Visit', websiteUrl: 'https://shop.example' } };
 const errorRecord = { platform: 'x', accountId: id, code: 'permission_required', message: 'permission required', details: { missing: ['read'] } };
 
 type ContractDocument = { paths: Record<string, Record<string, { operationId?: string; responses?: Record<string, { content?: Record<string, { schema?: unknown }> }> }>> };
@@ -67,8 +70,11 @@ function validateSuccess(operationId: string, status: string, value: unknown): v
 function wireResponse(operationId: string, _status?: string): unknown {
   switch (operationId) {
     case 'getMe': return { message: 'ok', you: { name: null, organization: 'Org', profile }, apiKey: { label: null, prefix: 'ade_', createdAt: profile.createdAt }, accountsConnected: [{ accountId: id, platform: 'x', username: null }], docs: 'https://docs.example' };
-    case 'createAgentSignup': return { apiKey: 'ade_new_key', organizationId: 'org-1', profileId: id, claim: unclaimed, limits: { plan: 'free', profiles: 1, posts: 10, comments: 100, messages: 100 }, nextSteps: ['Give your user the claim link'], docs: 'https://www.tryadeli.com/docs/agent-signup' };
-    case 'getAgentSignup': return { status: 'claimed' };
+    case 'createAgentSignup': return { signupId: id, signupToken, claim: unclaimed, pollIntervalSeconds: 5, nextSteps: ['Give your user the claim link'], docs: 'https://www.tryadeli.com/docs/agent-signup' };
+    case 'getAgentSignup': return { status: 'claimed', organizationId: 'org-1', apiKeyCollected: false };
+    case 'collectAgentSignupApiKey': return _status === '202'
+      ? { status: 'pending', claim: { status: 'unclaimed', url: unclaimed.url, expiresAt: unclaimed.expiresAt, contactEmail: null }, pollIntervalSeconds: 5 }
+      : { status: 'claimed', apiKey: 'ade_new_key', organizationId: 'org-1', profileId: id, limits: signupLimits, nextSteps: ['Store the API key'] };
     case 'updateAgentSignup': return { ...unclaimed, contactEmail: 'owner@example.com', emailed: true };
     case 'listProfiles': return { profiles: [profile] };
     case 'createProfile': case 'getProfile': case 'updateProfile': return profile;
@@ -146,6 +152,7 @@ function wireResponse(operationId: string, _status?: string): unknown {
     case 'estimateAdReach': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', estimate: { lower: 1000, upper: 2000, ready: true } };
     case 'listAdInstagramAccounts': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', instagramAccounts: [{ id: '1784', username: 'acme', avatarUrl: null }] };
     case 'listAdPixels': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixels: [{ id: '1234', name: 'Shop pixel', lastFiredTime: '2026-12-10T08:00:00.000Z', createdTime: '2026-01-01T00:00:00.000Z', unavailable: false }] };
+    case 'createAdLeadForm': return { platform: 'meta_ads', accountId: id, profileId: id, pageId: '1234', form: { id: 'form-1', name: 'Quote request', status: 'ACTIVE', leadsCount: 0, createdAt: '2026-12-10T08:00:00.000Z' } };
     case 'createAdPixel': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixel: { id: '5678', name: 'New pixel' } };
     case 'sendAdEvents': return { platform: 'meta_ads', accountId: id, adAccountId: 'act_1', pixelId: '1234', eventsReceived: 1, messages: [], fbtraceId: 'trace-1' };
     case 'listAdPages': return { platform: 'meta_ads', accountId: id, profileId: id, pages: [{ id: 'page-1', name: 'Shop', username: null, avatarUrl: null, canAdvertise: true, isDefault: true }], fetchedAt: profile.updatedAt };
@@ -162,12 +169,12 @@ function wireResponse(operationId: string, _status?: string): unknown {
 }
 
 type ExpectedBody = undefined | Record<string, unknown> | ((request: Request) => Promise<void>);
-type WireCase = { id: string; call: (options: RequestOptions) => Promise<ApiResponse<unknown>>; method: string; path: string; query?: string; body?: ExpectedBody; status: number; response: unknown; idempotencyKey?: string; anonymous?: true };
+type WireCase = { id: string; call: (options: RequestOptions) => Promise<ApiResponse<unknown>>; method: string; path: string; query?: string; body?: ExpectedBody; status: number; response: unknown; idempotencyKey?: string; anonymous?: true; bearer?: string };
 
 function jsonBody(body: Record<string, unknown>): ExpectedBody { return body; }
 function requireRequest(value: Request | undefined, id: string): Request { if (value === undefined) throw new Error(`${id}: fetch was not called`); return value; }
 // Request expectations are deliberately written independently of operations metadata; the registry is only a coverage allow-list.
-test('all 95 registered operations preserve exact wire requests and response envelopes', async () => {
+test('all 97 registered operations preserve exact wire requests and response envelopes', async () => {
   let currentFixture: WireCase | undefined;
   let returnUnauthorized = false;
   const unauthorizedDetails = { reason: 'wire-contract', nested: { preserved: true } };
@@ -182,8 +189,9 @@ test('all 95 registered operations preserve exact wire requests and response env
   const cases: WireCase[] = [
     { id: 'getMe', call: (o) => client.getMe({ query: { profileId: id } }, o), method: 'GET', path: '/api/v1/me', query: `profileId=${id}`, status: 200, response: wireResponse('getMe') },
     { id: 'createAgentSignup', call: (o) => Adeli.createAgentSignup({ body: { agentName: 'Agent' } }, { ...o, baseURL, fetch: clientFetch }), method: 'POST', path: '/api/v1/agent-signups', body: jsonBody({ agentName: 'Agent' }), status: 201, response: wireResponse('createAgentSignup'), anonymous: true },
-    { id: 'getAgentSignup', call: (o) => client.agentSignup.getAgentSignup({}, o), method: 'GET', path: '/api/v1/agent-signup', status: 200, response: wireResponse('getAgentSignup') },
-    { id: 'updateAgentSignup', call: (o) => client.agentSignup.updateAgentSignup({ body: { contactEmail: 'owner@example.com' } }, o), method: 'PUT', path: '/api/v1/agent-signup', body: jsonBody({ contactEmail: 'owner@example.com' }), status: 200, response: wireResponse('updateAgentSignup') },
+    { id: 'getAgentSignup', call: (o) => Adeli.getAgentSignup({ signupId: id, signupToken }, { ...o, baseURL, fetch: clientFetch }), method: 'GET', path: `/api/v1/agent-signups/${id}`, status: 200, response: wireResponse('getAgentSignup'), bearer: signupToken },
+    { id: 'updateAgentSignup', call: (o) => Adeli.updateAgentSignup({ signupId: id, signupToken, body: { contactEmail: 'owner@example.com' } }, { ...o, baseURL, fetch: clientFetch }), method: 'PUT', path: `/api/v1/agent-signups/${id}`, body: jsonBody({ contactEmail: 'owner@example.com' }), status: 200, response: wireResponse('updateAgentSignup'), bearer: signupToken },
+    { id: 'collectAgentSignupApiKey', call: (o) => Adeli.collectAgentSignupApiKey({ signupId: id, signupToken }, { ...o, baseURL, fetch: clientFetch }), method: 'POST', path: `/api/v1/agent-signups/${id}/api-key`, status: 200, response: wireResponse('collectAgentSignupApiKey', '200'), bearer: signupToken },
     { id: 'listProfiles', call: (o) => client.profiles.listProfiles({}, o), method: 'GET', path: '/api/v1/profiles', status: 200, response: wireResponse('listProfiles') },
     { id: 'createProfile', call: (o) => client.profiles.createProfile({ body: { name: 'p', externalId: null, metadata: {} } }, o), method: 'POST', path: '/api/v1/profiles', body: jsonBody({ name: 'p', externalId: null, metadata: {} }), status: 201, response: wireResponse('createProfile') },
     { id: 'getProfile', call: (o) => client.profiles.getProfile({ path: { profileId: 'profile/a' } }, o), method: 'GET', path: '/api/v1/profiles/profile%2Fa', status: 200, response: wireResponse('getProfile') },
@@ -264,6 +272,7 @@ test('all 95 registered operations preserve exact wire requests and response env
     { id: 'estimateAdReach', call: (o) => client.ads.estimateAdReach({ query: { accountId: id }, body: { adAccountId: 'act_1', targeting: { locations: { countries: ['US'] } } } }, o), method: 'POST', path: '/api/v1/ads/reach-estimate', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', targeting: { locations: { countries: ['US'] } } }), status: 200, response: wireResponse('estimateAdReach') },
     { id: 'listAdInstagramAccounts', call: (o) => client.ads.listAdInstagramAccounts({ query: { accountId: id, adAccountId: 'act_1' } }, o), method: 'GET', path: '/api/v1/ads/instagram-accounts', query: `accountId=${id}&adAccountId=act_1`, status: 200, response: wireResponse('listAdInstagramAccounts') },
     { id: 'listAdPixels', call: (o) => client.ads.listAdPixels({ query: { accountId: id, adAccountId: 'act_1' } }, o), method: 'GET', path: '/api/v1/ads/pixels', query: `accountId=${id}&adAccountId=act_1`, status: 200, response: wireResponse('listAdPixels') },
+    { id: 'createAdLeadForm', call: (o) => client.ads.createAdLeadForm({ query: { accountId: id }, body: leadFormBody }, o), method: 'POST', path: '/api/v1/ads/leads/forms', query: `accountId=${id}`, body: jsonBody(leadFormBody), status: 201, response: wireResponse('createAdLeadForm') },
     { id: 'createAdPixel', call: (o) => client.ads.createAdPixel({ query: { accountId: id }, body: { adAccountId: 'act_1', name: 'New pixel' } }, o), method: 'POST', path: '/api/v1/ads/pixels', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', name: 'New pixel' }), status: 201, response: wireResponse('createAdPixel') },
     { id: 'sendAdEvents', call: (o) => client.ads.sendAdEvents({ query: { accountId: id }, body: { adAccountId: 'act_1', pixelId: '1234', events: [{ eventName: 'Purchase', eventTime: 1797000000, eventId: 'order-1', actionSource: 'website', eventSourceUrl: 'https://shop.example/thanks', userData: { em: 'a'.repeat(64) }, customData: { value: 12.5, currency: 'USD' } }] } }, o), method: 'POST', path: '/api/v1/ads/events', query: `accountId=${id}`, body: jsonBody({ adAccountId: 'act_1', pixelId: '1234', events: [{ eventName: 'Purchase', eventTime: 1797000000, eventId: 'order-1', actionSource: 'website', eventSourceUrl: 'https://shop.example/thanks', userData: { em: 'a'.repeat(64) }, customData: { value: 12.5, currency: 'USD' } }] }), status: 200, response: wireResponse('sendAdEvents') },
     { id: 'listAdPages', call: (o) => client.ads.listAdPages({ query: { accountId: id } }, o), method: 'GET', path: '/api/v1/ads/pages', query: `accountId=${id}`, status: 200, response: wireResponse('listAdPages') },
@@ -280,7 +289,7 @@ test('all 95 registered operations preserve exact wire requests and response env
   const { operations } = await import('../src/operations.js');
   expect(new Set(cases.map((item) => item.id))).toEqual(new Set(Object.keys(operations)));
   expect(cases).toHaveLength(Object.keys(operations).length);
-  expect(declaredSuccessPairs()).toHaveLength(109);
+  expect(declaredSuccessPairs()).toHaveLength(112);
   for (const fixture of cases) {
     for (const status of successStatuses(fixture.id)) {
       delete state.request;
@@ -294,7 +303,7 @@ test('all 95 registered operations preserve exact wire requests and response env
       expect(request.method, fixture.id).toBe(fixture.method);
       expect(`${new URL(request.url).pathname}`, fixture.id).toBe(fixture.path);
       expect(new URL(request.url).search, fixture.id).toBe(fixture.query ? `?${fixture.query}` : '');
-      expect(request.headers.get('authorization'), fixture.id).toBe(fixture.anonymous ? null : `Bearer ${key}`);
+      expect(request.headers.get('authorization'), fixture.id).toBe(fixture.anonymous ? null : `Bearer ${fixture.bearer ?? key}`);
       expect(request.headers.get('accept'), fixture.id).toBe('application/json');
       expect(request.signal.aborted, fixture.id).toBe(false);
       if (fixture.idempotencyKey) expect(request.headers.get('idempotency-key')).toBe(fixture.idempotencyKey);
@@ -399,28 +408,156 @@ test('Instagram private-reply conflicts surface their documented error codes', a
   await expect(client.messages.sendInstagramMessage({ body: { accountId: id, recipient: { commentId: 'comment-1' }, text: 'hello' } })).rejects.toMatchObject({ status: 409, code: 'private_reply_already_sent' });
 });
 
-test('createAgentSignup sends no API key and returns a client that uses the new one', async () => {
+test('createAgentSignup sends no API key and returns a signup token, not an API key', async () => {
   const seen: { url: string; authorization: string | null }[] = [];
-  const signup = { apiKey: 'ade_new_key', organizationId: 'org-1', profileId: id, claim: { status: 'unclaimed', url: 'https://app.tryadeli.com/claim/token', expiresAt: '2026-01-08T00:00:00.000Z', contactEmail: null, emailed: false }, limits: { plan: 'free', profiles: 1, posts: 10, comments: 100, messages: 100 }, nextSteps: [], docs: 'https://www.tryadeli.com/docs/agent-signup' };
   const fetchImpl: typeof fetch = async (input, init) => {
     const request = new Request(input, init);
     seen.push({ url: new URL(request.url).pathname, authorization: request.headers.get('authorization') });
-    const body = seen.length === 1 ? signup : { status: 'claimed' };
-    return new Response(JSON.stringify(body), { status: seen.length === 1 ? 201 : 200, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify(wireResponse('createAgentSignup')), { status: 201, headers: { 'content-type': 'application/json' } });
   };
   const previous = process.env.ADELI_API_KEY;
   process.env.ADELI_API_KEY = 'ambient-key';
   try {
     const result = await Adeli.createAgentSignup({ body: {} }, { baseURL, fetch: fetchImpl, maxRetries: 3 });
-    expect(result.data.apiKey).toBe('ade_new_key');
-    await result.client.agentSignup.getAgentSignup();
+    validateSuccess('createAgentSignup', '201', result.data);
+    expect(result.data).toMatchObject({ signupId: id, signupToken, pollIntervalSeconds: 5 });
+    expect(result.data).not.toHaveProperty('apiKey');
+    expect(result).not.toHaveProperty('client');
+    await Adeli.getAgentSignup({ signupId: result.data.signupId, signupToken: result.data.signupToken }, { baseURL, fetch: fetchImpl });
   } finally {
     if (previous === undefined) delete process.env.ADELI_API_KEY; else process.env.ADELI_API_KEY = previous;
   }
   expect(seen).toEqual([
     { url: '/api/v1/agent-signups', authorization: null },
-    { url: '/api/v1/agent-signup', authorization: 'Bearer ade_new_key' },
+    { url: `/api/v1/agent-signups/${id}`, authorization: `Bearer ${signupToken}` },
   ]);
+});
+
+test('signup-token calls need a token and never send an API key', async () => {
+  let calls = 0;
+  const fetchImpl: typeof fetch = async () => { calls += 1; return new Response('{}', { status: 200 }); };
+  const previous = process.env.ADELI_API_KEY;
+  process.env.ADELI_API_KEY = 'ambient-key';
+  try {
+    await expect(Adeli.getAgentSignup({ signupId: id, signupToken: '' }, { baseURL, fetch: fetchImpl })).rejects.toBeInstanceOf(ConfigurationError);
+    await expect(Adeli.collectAgentSignupApiKey({ signupId: id, signupToken: undefined as unknown as string }, { baseURL, fetch: fetchImpl })).rejects.toBeInstanceOf(ConfigurationError);
+    await expect(Adeli.updateAgentSignup({ signupId: id, signupToken: 'ast_bad\ntoken', body: { contactEmail: 'owner@example.com' } }, { baseURL, fetch: fetchImpl })).rejects.toThrow(/control characters/);
+  } finally {
+    if (previous === undefined) delete process.env.ADELI_API_KEY; else process.env.ADELI_API_KEY = previous;
+  }
+  expect(calls).toBe(0);
+});
+
+test('signup-token errors redact the token exactly like an API key', async () => {
+  const fetchImpl: typeof fetch = async () => new Response(JSON.stringify({ error: { code: `bad_${signupToken}`, message: `Unknown token ${signupToken}`, details: { echoed: signupToken, [signupToken]: [signupToken] } } }), { status: 401, headers: { 'content-type': 'application/json' } });
+  const error = await Adeli.getAgentSignup({ signupId: id, signupToken }, { baseURL, fetch: fetchImpl }).then(() => { throw new Error('expected a 401'); }, (reason: unknown) => reason);
+  expect(error).toBeInstanceOf(AuthenticationError);
+  expect(JSON.stringify({ message: (error as Error).message, code: (error as AuthenticationError).code, details: (error as AuthenticationError).details })).not.toContain(signupToken);
+  expect(error).toMatchObject({ status: 401, code: 'bad_[REDACTED]', message: 'Unknown token [REDACTED]', details: { echoed: '[REDACTED]', '[REDACTED]': ['[REDACTED]'] } });
+});
+
+test('collectAgentSignupApiKey returns the 202 pending body as-is and is never retried', async () => {
+  let calls = 0;
+  const pending = wireResponse('collectAgentSignupApiKey', '202');
+  const fetchImpl: typeof fetch = async () => { calls += 1; return new Response(JSON.stringify(pending), { status: 202, headers: { 'content-type': 'application/json', 'retry-after': '5' } }); };
+  const result = await Adeli.collectAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: fetchImpl, maxRetries: 3 });
+  validateSuccess('collectAgentSignupApiKey', '202', result.data);
+  expect(result).toMatchObject({ status: 202, data: { status: 'pending', pollIntervalSeconds: 5 } });
+  const slowDown: typeof fetch = async () => { calls += 1; return new Response(JSON.stringify({ error: { code: 'slow_down', message: 'slow down', details: { retryAfterSeconds: 5 } } }), { status: 429, headers: { 'content-type': 'application/json', 'retry-after': '5' } }); };
+  await expect(Adeli.collectAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: slowDown, maxRetries: 3 })).rejects.toBeInstanceOf(RateLimitError);
+  expect(calls).toBe(2);
+});
+
+describe('waitForAgentSignupApiKey', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  type Reply = { status: number; body: unknown; headers?: Record<string, string> };
+  function scripted(replies: Reply[]): { fetch: typeof fetch; seen: { at: number; authorization: string | null; path: string }[] } {
+    const seen: { at: number; authorization: string | null; path: string }[] = [];
+    let index = 0;
+    return {
+      seen,
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        seen.push({ at: Date.now(), authorization: request.headers.get('authorization'), path: new URL(request.url).pathname });
+        const reply = replies[Math.min(index++, replies.length - 1)]!;
+        return new Response(JSON.stringify(reply.body), { status: reply.status, headers: { 'content-type': 'application/json', ...reply.headers } });
+      },
+    };
+  }
+  const pending = (): Reply => ({ status: 202, body: wireResponse('collectAgentSignupApiKey', '202'), headers: { 'retry-after': '5' } });
+  const claimed = (): Reply => ({ status: 200, body: wireResponse('collectAgentSignupApiKey', '200') });
+  const failure = (status: number, code: string, headers: Record<string, string> = {}, details: unknown = null): Reply => ({ status, body: { error: { code, message: code, details } }, headers });
+
+  test('polls at pollIntervalSeconds while pending, then resolves with the key and a client that uses it', async () => {
+    const script = scripted([pending(), pending(), claimed(), { status: 200, body: { message: 'ok', you: { name: null, organization: 'Org', profile }, apiKey: { label: null, prefix: 'ade_', createdAt: profile.createdAt }, accountsConnected: [], docs: 'https://docs.example' } }]);
+    const start = Date.now();
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch });
+    await vi.advanceTimersByTimeAsync(10_000);
+    const result = await waiting;
+    expect(result).toMatchObject({ status: 200, data: { status: 'claimed', apiKey: 'ade_new_key', profileId: id } });
+    expect(script.seen.map((entry) => entry.at - start)).toEqual([0, 5_000, 10_000]);
+    expect(script.seen.every((entry) => entry.authorization === `Bearer ${signupToken}` && entry.path === `/api/v1/agent-signups/${id}/api-key`)).toBe(true);
+    await result.client.getMe();
+    expect(script.seen.at(-1)).toMatchObject({ authorization: 'Bearer ade_new_key', path: '/api/v1/me' });
+  });
+
+  test('waits for Retry-After on 429 slow_down, then keeps polling', async () => {
+    const script = scripted([failure(429, 'slow_down', { 'retry-after': '7' }, { retryAfterSeconds: 7 }), claimed()]);
+    const start = Date.now();
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch });
+    await vi.advanceTimersByTimeAsync(7_000);
+    await expect(waiting).resolves.toMatchObject({ data: { apiKey: 'ade_new_key' } });
+    expect(script.seen.map((entry) => entry.at - start)).toEqual([0, 7_000]);
+  });
+
+  test('honours a longer Retry-After on 202 than the poll interval', async () => {
+    const script = scripted([{ ...pending(), headers: { 'retry-after': '12' } }, claimed()]);
+    const start = Date.now();
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch });
+    await vi.advanceTimersByTimeAsync(12_000);
+    await waiting;
+    expect(script.seen.map((entry) => entry.at - start)).toEqual([0, 12_000]);
+  });
+
+  test('rejects on 410 claim_expired and 409 api_key_already_issued', async () => {
+    const expired = scripted([pending(), failure(410, 'claim_expired')]);
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: expired.fetch });
+    const assertion = expect(waiting).rejects.toMatchObject({ status: 410, code: 'claim_expired' });
+    await vi.advanceTimersByTimeAsync(5_000);
+    await assertion;
+    expect(expired.seen).toHaveLength(2);
+    const issued = scripted([failure(409, 'api_key_already_issued')]);
+    await expect(Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: issued.fetch })).rejects.toMatchObject({ status: 409, code: 'api_key_already_issued' });
+  });
+
+  test('rejects with TimeoutError once maxWaitMs would pass', async () => {
+    const script = scripted([pending()]);
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch, maxWaitMs: 12_000 });
+    const assertion = expect(waiting).rejects.toBeInstanceOf(TimeoutError);
+    await vi.advanceTimersByTimeAsync(12_000);
+    await assertion;
+    expect(script.seen).toHaveLength(3);
+  });
+
+  test('stops with CancellationError when the signal aborts between polls', async () => {
+    const script = scripted([pending()]);
+    const controller = new AbortController();
+    const waiting = Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch, signal: controller.signal });
+    const assertion = expect(waiting).rejects.toBeInstanceOf(CancellationError);
+    await vi.advanceTimersByTimeAsync(2_000);
+    controller.abort();
+    await assertion;
+    expect(script.seen).toHaveLength(1);
+  });
+
+  test('validates its own options before polling', async () => {
+    const script = scripted([claimed()]);
+    await expect(Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch, maxWaitMs: 0 })).rejects.toBeInstanceOf(RangeError);
+    await expect(Adeli.waitForAgentSignupApiKey({ signupId: id, signupToken }, { baseURL, fetch: script.fetch, pollIntervalSeconds: -1 })).rejects.toBeInstanceOf(RangeError);
+    expect(script.seen).toHaveLength(0);
+  });
 });
 
 test('createAgentSignup sends an Idempotency-Key when given one, and still never retries', async () => {

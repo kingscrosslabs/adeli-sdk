@@ -1,5 +1,5 @@
 import { isRepresentableTimerDuration, MAX_TIMER_DURATION_MS } from './duration.js';
-import { apiError, CancellationError, MalformedResponseError, NetworkError, RedirectError, TimeoutError } from './errors.js';
+import { apiError, CancellationError, ConfigurationError, MalformedResponseError, NetworkError, RedirectError, TimeoutError } from './errors.js';
 import { backoffMs, canRetry, isDailyQuotaExhausted, isRetryableStatus, parseRetryAfter, retryableNetworkError, sleepWithSignal } from './retry.js';
 import type { ResolvedConfig } from './config.js';
 import type { ApiResponse, MultipartBody, PathParams, QueryParams, QueryValue, RequestOptions, TransportRequest } from './types.js';
@@ -41,6 +41,15 @@ function redact(value: unknown, secret: string | undefined): unknown {
   if (value !== null && typeof value === 'object') {
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key.split(secret).join('[REDACTED]'), redact(item, secret)]));
   }
+  return value;
+}
+
+/** Validate a signup token without ever echoing it (native Headers errors can include it). */
+function validateSignupToken(value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '') throw new ConfigurationError('A signupToken is required for this agent sign-up call');
+  if (/[\u0000-\u001f\u007f]/.test(value)) throw new ConfigurationError('The signupToken must not contain control characters');
+  try { new Headers({ authorization: `Bearer ${value}` }); }
+  catch { throw new ConfigurationError('The signupToken must be a valid HTTP header value'); }
   return value;
 }
 
@@ -146,6 +155,7 @@ export class Transport {
     if (request.idempotencyKey !== undefined && (request.idempotencyKey.trim() === '' || /[\u0000-\u001f\u007f\r\n]/.test(request.idempotencyKey))) {
       throw new TypeError('idempotencyKey must be a nonblank valid HTTP header value');
     }
+    if (request.operation.auth === 'signup-token') validateSignupToken(request.bearerToken);
     if (request.signal?.aborted) throw new CancellationError('The Adeli request was cancelled');
     const deadline = Date.now() + timeoutMs;
     const controller = new AbortController();
@@ -194,12 +204,14 @@ export class Transport {
     // Resolved per attempt so a retry carries a rotated key; redaction below uses this exact value.
     // A static key resolves synchronously, so it adds no tick before fetch.
     // An `auth: 'none'` operation sends no key, so there is nothing to resolve or redact.
-    let apiKey: string | undefined;
-    if (request.operation.auth !== 'none') {
+    // An `auth: 'signup-token'` operation sends the request's signup token instead, redacted the same way.
+    let secret: string | undefined;
+    if (request.operation.auth === 'signup-token') secret = validateSignupToken(request.bearerToken);
+    else if (request.operation.auth !== 'none') {
       const resolved = this.config.apiKey();
-      apiKey = typeof resolved === 'string' ? resolved : await abortable(resolved, signal);
+      secret = typeof resolved === 'string' ? resolved : await abortable(resolved, signal);
     }
-    const headers = new Headers(apiKey === undefined ? { accept: 'application/json' } : { authorization: `Bearer ${apiKey}`, accept: 'application/json' });
+    const headers = new Headers(secret === undefined ? { accept: 'application/json' } : { authorization: `Bearer ${secret}`, accept: 'application/json' });
     let encodedBody: BodyInit | undefined;
     let duplex: 'half' | undefined;
     if (request.body !== undefined) {
@@ -246,13 +258,13 @@ export class Transport {
       const envelope = data !== null && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>).error : undefined;
       const errorBody = envelope !== null && typeof envelope === 'object' && !Array.isArray(envelope) ? envelope as Record<string, unknown> : undefined;
       const code = typeof errorBody?.code === 'string' ? errorBody.code : undefined;
-      const redactedCode = code === undefined ? undefined : String(redact(code, apiKey));
+      const redactedCode = code === undefined ? undefined : String(redact(code, secret));
       const message = typeof errorBody?.message === 'string' ? errorBody.message : `Adeli request failed with status ${response.status}`;
       const hasDetails = errorBody !== undefined && Object.prototype.hasOwnProperty.call(errorBody, 'details');
-      const details = hasDetails ? errorBody.details : redact(data, apiKey);
+      const details = hasDetails ? errorBody.details : redact(data, secret);
       return {
         ok: false, data: undefined, status: response.status, headers: response.headers,
-        error: apiError(String(redact(message, apiKey)), { status: response.status, details: redact(details, apiKey), headers: response.headers, ...(redactedCode === undefined ? {} : { code: redactedCode }) }),
+        error: apiError(String(redact(message, secret)), { status: response.status, details: redact(details, secret), headers: response.headers, ...(redactedCode === undefined ? {} : { code: redactedCode }) }),
       };
     }
     return { ok: true, data: response.status === 204 ? undefined : data, status: response.status, headers: response.headers };

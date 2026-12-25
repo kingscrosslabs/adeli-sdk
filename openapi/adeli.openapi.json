@@ -29,7 +29,7 @@
   "tags": [
     {
       "name": "Agent sign-up",
-      "description": "An AI agent can create a workspace and get an API key with one unauthenticated request, then hand its user a link to claim it. See https://www.tryadeli.com/docs/agent-signup"
+      "description": "An AI agent with no account can start a sign-up with one unauthenticated request, hand its user a link to claim the workspace, and collect the API key once they have. See https://www.tryadeli.com/docs/agent-signup"
     },
     {
       "name": "API key",
@@ -65,7 +65,7 @@
     },
     {
       "name": "Ads",
-      "description": "Meta, TikTok and LinkedIn ad accounts, campaigns (Meta: any objective, with targeting and a new creative), targeting search, insights, and Meta leads, through a profile's Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account, which are separate from its Facebook Pages, TikTok and LinkedIn accounts."
+      "description": "Meta, TikTok and LinkedIn ad accounts, campaigns (Meta: any objective, with targeting and a new creative), targeting search, insights, and Meta lead forms and leads, through a profile's Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account, which are separate from its Facebook Pages, TikTok and LinkedIn accounts."
     },
     {
       "name": "Usage",
@@ -77,7 +77,7 @@
       "post": {
         "operationId": "createAgentSignup",
         "summary": "Sign up as an agent",
-        "description": "Creates a Free workspace with a default profile and an API key, with no account and no API key: the one call in this API that needs no `Authorization` header. The response holds the key, shown once, and a claim link. Give the link to your user: whoever opens it and signs in becomes the owner, and the key keeps working. Unclaimed workspaces are deleted 7 days after they were created. Send an `Idempotency-Key` so a retry after a lost response returns the same key instead of a second workspace. Send `contactEmail` only if your user has already given you one; don't ask them for it. It is used only to send them the claim link and one reminder before the workspace expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent made the workspace. Each network can create 30 workspaces in 24 hours.",
+        "description": "Starts a sign-up with no account and no API key: the one call in this API that needs no `Authorization` header. It returns a claim link and a `signupToken`, shown once. Give the link to your user. When they open it, sign in and claim it, Adeli creates a Free workspace with a default profile, owned by them. Then collect the workspace's API key with `collectAgentSignupApiKey`, using the signup token. No workspace or API key exists until a person claims it, and an unclaimed sign-up expires 7 days after it was made. Send an `Idempotency-Key` so a retry after a lost response returns the same signup token instead of a second sign-up. Send `contactEmail` only if your user has already given you one; don't ask them for it. It is used only to send them the claim link and one reminder before the sign-up expires. `clientId` is an optional Client ID Metadata Document URL, used only to show which agent asked. Each network can start 30 sign-ups in 24 hours.",
         "tags": [
           "Agent sign-up"
         ],
@@ -92,7 +92,7 @@
               "minLength": 1,
               "maxLength": 255
             },
-            "description": "Optional; use a random UUID. Sending again with the same key and body within 24 hours returns the first response, with the same `apiKey` and claim link, as 200: no second workspace is made, nothing is emailed again, and it does not count against the limit. The same key with a different body, or after the workspace was claimed, is 409 idempotency_conflict."
+            "description": "Optional; use a random UUID. Sending again with the same key and body within 24 hours returns the first response, with the same `signupToken` and claim link, as 200: no second sign-up is made, nothing is emailed again, and it does not count against the limit. The same key with a different body, or after the sign-up was claimed, is 409 idempotency_conflict."
           }
         ],
         "requestBody": {
@@ -150,16 +150,14 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "apiKey": {
+                    "signupId": {
                       "type": "string",
-                      "description": "The workspace's API key, shown once. Works on /api/v1 and /mcp."
+                      "format": "uuid",
+                      "description": "Names this sign-up in the follow-up calls."
                     },
-                    "organizationId": {
-                      "type": "string"
-                    },
-                    "profileId": {
+                    "signupToken": {
                       "type": "string",
-                      "format": "uuid"
+                      "description": "Shown once. Send it as `Authorization: Bearer <signupToken>` to read the sign-up, set its contact email and collect the API key. It is not an API key and works on nothing else."
                     },
                     "claim": {
                       "type": "object",
@@ -178,13 +176,13 @@
                               "type": "null"
                             }
                           ],
-                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                          "description": "The claim link. Whoever opens it and signs in creates and owns the workspace, and the agent gets its API key, so give it only to your user. Null only if it can no longer be read after a server key rotation."
                         },
                         "expiresAt": {
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                          "description": "When the sign-up expires unless claimed. After that, sign up again."
                         },
                         "contactEmail": {
                           "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
@@ -204,6 +202,485 @@
                         "expiresAt",
                         "contactEmail"
                       ]
+                    },
+                    "pollIntervalSeconds": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "The shortest gap between calls to collect the API key."
+                    },
+                    "nextSteps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "docs": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "signupId",
+                    "signupToken",
+                    "claim",
+                    "pollIntervalSeconds",
+                    "nextSteps",
+                    "docs"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "signupId": "0b6f3c1e-9a2d-4f7b-8c5e-1d2a3b4c5d6e",
+                      "signupToken": "ast_example_token_shown_once_0123456789abcdefghijk",
+                      "claim": {
+                        "status": "unclaimed",
+                        "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                        "expiresAt": "2027-01-08T09:00:00.000Z",
+                        "contactEmail": "sam@acme.com",
+                        "emailed": true
+                      },
+                      "pollIntervalSeconds": 5,
+                      "nextSteps": [
+                        "Store signupToken securely; it is not shown again, and it is how you collect your API key.",
+                        "Give claim.url to your user. Opening it, they sign in, accept the Terms of Service and claim the workspace. It expires at claim.expiresAt.",
+                        "Poll POST /api/v1/agent-signups/{signupId}/api-key with Authorization: Bearer <signupToken>, no more often than every pollIntervalSeconds. It answers 202 until your user claims the workspace, then 200 with your API key, once."
+                      ],
+                      "docs": "https://www.tryadeli.com/docs/agent-signup"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The `Idempotency-Key` was already used with a different body, or its sign-up has been claimed (`idempotency_conflict`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "This network has started 30 sign-ups in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can start another",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Agent sign-up is turned off right now (`agent_signup_unavailable`); a person can still sign up at https://app.tryadeli.com/sign-in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-signups/{signupId}": {
+      "get": {
+        "operationId": "getAgentSignup",
+        "summary": "Check a sign-up",
+        "description": "Where a sign-up made with `createAgentSignup` stands: its claim link, expiry and contact email while unclaimed, or the new workspace's `organizationId` once a person has claimed it. Send `Authorization: Bearer <signupToken>`.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "security": [
+          {
+            "signupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "signupId",
+            "in": "path",
+            "required": true,
+            "description": "The `signupId` that `createAgentSignup` returned.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "unclaimed"
+                        },
+                        "url": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uri"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The claim link. Whoever opens it and signs in creates and owns the workspace, and the agent gets its API key, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                          "description": "When the sign-up expires unless claimed. After that, sign up again."
+                        },
+                        "contactEmail": {
+                          "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "emailed": {
+                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "url",
+                        "expiresAt",
+                        "contactEmail"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "const": "claimed"
+                        },
+                        "organizationId": {
+                          "type": "string"
+                        },
+                        "apiKeyCollected": {
+                          "type": "boolean",
+                          "description": "Whether the API key has been collected. It can be collected once."
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "organizationId",
+                        "apiKeyCollected"
+                      ]
+                    }
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "status": "unclaimed",
+                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
+                      "contactEmail": null
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid signup token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The sign-up expired before anyone claimed it (`claim_expired`); sign up again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAgentSignup",
+        "summary": "Set the contact email",
+        "description": "Sets or replaces the contact email of an unclaimed sign-up and emails it the claim link. The address is used only to send your user the claim link and one reminder before the sign-up expires. Send `Authorization: Bearer <signupToken>`.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "security": [
+          {
+            "signupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "signupId",
+            "in": "path",
+            "required": true,
+            "description": "The `signupId` that `createAgentSignup` returned.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contactEmail": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": [
+                  "contactEmail"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Add the user's email after sign-up",
+                  "value": {
+                    "contactEmail": "sam@acme.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "unclaimed"
+                    },
+                    "url": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The claim link. Whoever opens it and signs in creates and owns the workspace, and the agent gets its API key, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+                      "description": "When the sign-up expires unless claimed. After that, sign up again."
+                    },
+                    "contactEmail": {
+                      "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "emailed": {
+                      "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "url",
+                    "expiresAt",
+                    "contactEmail"
+                  ]
+                },
+                "examples": {
+                  "default": {
+                    "summary": "Example",
+                    "value": {
+                      "status": "unclaimed",
+                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                      "expiresAt": "2027-01-08T09:00:00.000Z",
+                      "contactEmail": "sam@acme.com",
+                      "emailed": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid signup token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The sign-up has been claimed (`already_claimed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The sign-up expired before anyone claimed it (`claim_expired`); sign up again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/agent-signups/{signupId}/api-key": {
+      "post": {
+        "operationId": "collectAgentSignupApiKey",
+        "summary": "Collect the API key",
+        "description": "Poll this after giving your user the claim link. It answers 202 with the open claim until they claim the workspace, then 200 with the workspace's API key, once. Wait at least `pollIntervalSeconds` between calls. Send `Authorization: Bearer <signupToken>`.",
+        "tags": [
+          "Agent sign-up"
+        ],
+        "security": [
+          {
+            "signupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "signupId",
+            "in": "path",
+            "required": true,
+            "description": "The `signupId` that `createAgentSignup` returned.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "claimed"
+                    },
+                    "apiKey": {
+                      "type": "string",
+                      "description": "The workspace's API key, returned once. Works on /api/v1 and /mcp. The owner can also reveal or rotate it under Settings → API keys."
+                    },
+                    "organizationId": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
                     },
                     "limits": {
                       "type": "object",
@@ -267,36 +744,25 @@
                       "items": {
                         "type": "string"
                       }
-                    },
-                    "docs": {
-                      "type": "string",
-                      "format": "uri"
                     }
                   },
                   "required": [
+                    "status",
                     "apiKey",
                     "organizationId",
                     "profileId",
-                    "claim",
                     "limits",
-                    "nextSteps",
-                    "docs"
+                    "nextSteps"
                   ]
                 },
                 "examples": {
                   "default": {
                     "summary": "Example",
                     "value": {
-                      "apiKey": "rk_live_example_key_shown_once",
+                      "status": "claimed",
+                      "apiKey": "rk_live_example_key_returned_once",
                       "organizationId": "6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
                       "profileId": "00000000-0000-4000-8000-000000000001",
-                      "claim": {
-                        "status": "unclaimed",
-                        "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                        "expiresAt": "2027-01-08T09:00:00.000Z",
-                        "contactEmail": "sam@acme.com",
-                        "emailed": true
-                      },
                       "limits": {
                         "plan": "free",
                         "profiles": 2,
@@ -305,76 +771,28 @@
                         "messages": 100
                       },
                       "nextSteps": [
-                        "Store apiKey securely; it is not shown again.",
-                        "Give claim.url to your user so they own this workspace. It expires at claim.expiresAt.",
-                        "Call GET /api/v1/me to check the key, then POST /api/v1/profiles/{profileId}/connect to connect a social account."
-                      ],
-                      "docs": "https://www.tryadeli.com/docs/agent-signup"
+                        "Store apiKey securely; it is not shown again here. The workspace owner can also find it under Settings → API keys.",
+                        "Connect a social account: POST /api/v1/profiles/{profileId}/connect with {\"platform\": \"instagram\"} (or another platform) and give your user the returned authUrl before it expires. They log in to the platform there.",
+                        "Check the connection with GET /api/v1/profiles/{profileId}/connect/{connectionSessionId} until status is connected."
+                      ]
                     }
                   }
                 }
               }
             }
           },
-          "400": {
-            "description": "Invalid request or provider failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "This network has created 30 workspaces in the last 24 hours (`agent_signup_limit`); `Retry-After` says when it can create another",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Invalid request or provider failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Agent sign-up is turned off right now (`agent_signup_unavailable`); a person can still sign up at https://app.tryadeli.com/sign-in",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/agent-signup": {
-      "get": {
-        "operationId": "getAgentSignup",
-        "summary": "Check the workspace's claim",
-        "description": "The claim on a workspace made with `createAgentSignup`: its link, expiry and contact email while unclaimed, or `{ \"status\": \"claimed\" }` once a person owns it. A workspace a person made answers 404 not_found.",
-        "tags": [
-          "Agent sign-up"
-        ],
-        "responses": {
-          "200": {
+          "202": {
             "description": "Success",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "pending"
+                    },
+                    "claim": {
                       "type": "object",
                       "properties": {
                         "status": {
@@ -391,13 +809,13 @@
                               "type": "null"
                             }
                           ],
-                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
+                          "description": "The claim link. Whoever opens it and signs in creates and owns the workspace, and the agent gets its API key, so give it only to your user. Null only if it can no longer be read after a server key rotation."
                         },
                         "expiresAt": {
                           "type": "string",
                           "format": "date-time",
                           "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
+                          "description": "When the sign-up expires unless claimed. After that, sign up again."
                         },
                         "contactEmail": {
                           "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
@@ -418,171 +836,30 @@
                         "contactEmail"
                       ]
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "string",
-                          "const": "claimed"
-                        }
-                      },
-                      "required": [
-                        "status"
-                      ]
-                    }
-                  ]
-                },
-                "examples": {
-                  "default": {
-                    "summary": "Example",
-                    "value": {
-                      "status": "unclaimed",
-                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                      "expiresAt": "2027-01-08T09:00:00.000Z",
-                      "contactEmail": null
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request or provider failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Profile, account, or object not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "502": {
-            "description": "Invalid request or provider failure",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "operationId": "updateAgentSignup",
-        "summary": "Set the contact email",
-        "description": "Sets or replaces the contact email of an unclaimed agent-made workspace and emails it the claim link. The address is used only to send your user the claim link and one reminder before the workspace expires. A claimed workspace answers 409 already_claimed; a workspace a person made answers 404 not_found.",
-        "tags": [
-          "Agent sign-up"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "contactEmail": {
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  }
-                },
-                "required": [
-                  "contactEmail"
-                ],
-                "additionalProperties": false
-              },
-              "examples": {
-                "default": {
-                  "summary": "Add the user's email after sign-up",
-                  "value": {
-                    "contactEmail": "sam@acme.com"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string",
-                      "const": "unclaimed"
-                    },
-                    "url": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "format": "uri"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ],
-                      "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
-                    },
-                    "expiresAt": {
-                      "type": "string",
-                      "format": "date-time",
-                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-                      "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
-                    },
-                    "contactEmail": {
-                      "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "emailed": {
-                      "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
-                      "type": "boolean"
+                    "pollIntervalSeconds": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
                     "status",
-                    "url",
-                    "expiresAt",
-                    "contactEmail"
+                    "claim",
+                    "pollIntervalSeconds"
                   ]
                 },
                 "examples": {
                   "default": {
                     "summary": "Example",
                     "value": {
-                      "status": "unclaimed",
-                      "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
-                      "expiresAt": "2027-01-08T09:00:00.000Z",
-                      "contactEmail": "sam@acme.com",
-                      "emailed": true
+                      "status": "pending",
+                      "claim": {
+                        "status": "unclaimed",
+                        "url": "https://app.tryadeli.com/claim/q3Zr8x1VbN0kT6yW2pLm9sDf4gHj7cXe5aRu8iOo1Ek",
+                        "expiresAt": "2027-01-08T09:00:00.000Z",
+                        "contactEmail": "sam@acme.com"
+                      },
+                      "pollIntervalSeconds": 5
                     }
                   }
                 }
@@ -600,17 +877,7 @@
             }
           },
           "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Profile, account, or object not found",
+            "description": "Missing or invalid signup token",
             "content": {
               "application/json": {
                 "schema": {
@@ -620,7 +887,27 @@
             }
           },
           "409": {
-            "description": "The request conflicts with existing state",
+            "description": "The API key was already collected (`api_key_already_issued`); the workspace owner can reveal or rotate it under Settings → API keys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The sign-up expired before anyone claimed it (`claim_expired`); sign up again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Polled sooner than `pollIntervalSeconds` after the last call (`slow_down`); `Retry-After` says how long to wait",
             "content": {
               "application/json": {
                 "schema": {
@@ -773,51 +1060,6 @@
                           "username"
                         ]
                       }
-                    },
-                    "claim": {
-                      "description": "Present only while an agent-created workspace is unclaimed.",
-                      "type": "object",
-                      "properties": {
-                        "status": {
-                          "type": "string",
-                          "const": "unclaimed"
-                        },
-                        "url": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "format": "uri"
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ],
-                          "description": "The claim link. Whoever opens it and signs in becomes the workspace's owner, so give it only to your user. Null only if it can no longer be read after a server key rotation."
-                        },
-                        "expiresAt": {
-                          "type": "string",
-                          "format": "date-time",
-                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-                          "description": "When the workspace, its keys and its connected accounts are deleted unless claimed."
-                        },
-                        "contactEmail": {
-                          "description": "Used only to send your user the claim link and one reminder before the workspace expires.",
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "emailed": {
-                          "description": "Whether the claim link was just emailed to contactEmail. Present on create and update only.",
-                          "type": "boolean"
-                        }
-                      },
-                      "required": [
-                        "status",
-                        "url",
-                        "expiresAt",
-                        "contactEmail"
-                      ]
                     },
                     "docs": {
                       "type": "string",
@@ -27066,11 +27308,506 @@
         }
       }
     },
+    "/api/v1/ads/leads/forms": {
+      "post": {
+        "operationId": "createAdLeadForm",
+        "summary": "Create a lead form (instant form) on a Meta Page",
+        "description": "Meta only. Creates the form on the Meta Ads account's Page, or on `pageId` from `GET /api/v1/ads/pages`, and returns it as `GET /api/v1/ads/leads` lists it. Pass `form.id` as `leadFormId` when creating a lead-generation campaign. Meta can't edit a form after it is created, only archive it in Meta Business Suite, so check the questions, privacy policy and thank-you screen first. A Page that hasn't accepted Meta's Lead Ads Terms answers `422 lead_terms_not_accepted` with the `acceptUrl` a Page admin must open. At most 20 forms per Page per day: on `ads_change_limited`, wait `retryAfterSeconds`.",
+        "tags": [
+          "Ads"
+        ],
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The Meta Ads (`meta_ads`), TikTok Ads (`tiktok_ads`) or LinkedIn Ads (`linkedin_ads`) account. It names its profile and network, so `profileId` and `platform` can be left out. A Facebook Pages, organic TikTok or organic LinkedIn account id is not accepted."
+          },
+          {
+            "name": "profileId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The profile whose ads account to use, when no `accountId` is given."
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "meta_ads",
+                "tiktok_ads",
+                "linkedin_ads"
+              ]
+            },
+            "description": "Needed only when the profile has more than one ad network connected and no `accountId` is given."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageId": {
+                    "description": "A Page from GET /api/v1/ads/pages. Defaults to the connection's Page.",
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The form's name in Meta's tools; people filling it in don't see it."
+                  },
+                  "questions": {
+                    "minItems": 1,
+                    "maxItems": 15,
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "FULL_NAME",
+                                "FIRST_NAME",
+                                "LAST_NAME",
+                                "EMAIL",
+                                "PHONE",
+                                "CITY",
+                                "STATE",
+                                "ZIP",
+                                "POST_CODE",
+                                "COUNTRY",
+                                "STREET_ADDRESS",
+                                "DATE_OF_BIRTH",
+                                "GENDER",
+                                "JOB_TITLE",
+                                "COMPANY_NAME",
+                                "WORK_EMAIL",
+                                "WORK_PHONE_NUMBER"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "const": "CUSTOM"
+                            },
+                            "key": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9_]{1,50}$",
+                              "description": "Names the answer in each lead's fields."
+                            },
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200,
+                              "description": "The question as the person sees it."
+                            },
+                            "options": {
+                              "description": "Makes the question multiple choice. Omit for a short-answer question.",
+                              "minItems": 2,
+                              "maxItems": 20,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "key": {
+                                    "type": "string",
+                                    "pattern": "^[a-z0-9_]{1,50}$"
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "description": "The answer as the person sees it."
+                                  }
+                                },
+                                "required": [
+                                  "key",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "key",
+                            "label"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "description": "Prefilled types such as FULL_NAME, EMAIL and PHONE, and CUSTOM questions, in the order asked."
+                  },
+                  "privacyPolicy": {
+                    "type": "object",
+                    "properties": {
+                      "url": {
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      },
+                      "linkText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 70
+                      }
+                    },
+                    "required": [
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "thankYouPage": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "body": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 160
+                      },
+                      "buttonType": {
+                        "type": "string",
+                        "enum": [
+                          "VIEW_WEBSITE",
+                          "CALL_BUSINESS",
+                          "DOWNLOAD"
+                        ]
+                      },
+                      "buttonText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30,
+                        "description": "The button's label. Meta requires it."
+                      },
+                      "websiteUrl": {
+                        "description": "Required with VIEW_WEBSITE and DOWNLOAD.",
+                        "type": "string",
+                        "maxLength": 2000,
+                        "format": "uri"
+                      },
+                      "businessPhoneNumber": {
+                        "description": "Required with CALL_BUSINESS.",
+                        "type": "string",
+                        "pattern": "^\\+[1-9]\\d{6,14}$"
+                      },
+                      "countryCode": {
+                        "description": "The phone number's country, such as US. Required with CALL_BUSINESS.",
+                        "type": "string",
+                        "pattern": "^[A-Z]{2}$"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "body",
+                      "buttonType",
+                      "buttonText"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "locale": {
+                    "description": "The form's language, such as EN_US or ES_LA. Defaults to EN_US.",
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}_[A-Z]{2}$"
+                  },
+                  "intro": {
+                    "description": "The intro screen before the questions.",
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 60
+                      },
+                      "content": {
+                        "minItems": 1,
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "style": {
+                        "type": "string",
+                        "enum": [
+                          "PARAGRAPH",
+                          "LIST"
+                        ]
+                      },
+                      "buttonText": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "higherIntent": {
+                    "description": "Adds a review screen before submitting, for fewer but more committed leads.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "name",
+                  "questions",
+                  "privacyPolicy",
+                  "thankYouPage"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "A quote request form",
+                  "value": {
+                    "name": "December catering quotes",
+                    "questions": [
+                      {
+                        "type": "FULL_NAME"
+                      },
+                      {
+                        "type": "EMAIL"
+                      },
+                      {
+                        "type": "PHONE"
+                      },
+                      {
+                        "type": "CUSTOM",
+                        "key": "guests",
+                        "label": "How many guests?",
+                        "options": [
+                          {
+                            "key": "under_20",
+                            "value": "Under 20"
+                          },
+                          {
+                            "key": "20_50",
+                            "value": "20 to 50"
+                          },
+                          {
+                            "key": "over_50",
+                            "value": "Over 50"
+                          }
+                        ]
+                      }
+                    ],
+                    "privacyPolicy": {
+                      "url": "https://acmecoffee.example/privacy",
+                      "linkText": "Privacy policy"
+                    },
+                    "thankYouPage": {
+                      "title": "Thanks, we'll be in touch",
+                      "body": "Expect a quote within one business day.",
+                      "buttonType": "VIEW_WEBSITE",
+                      "buttonText": "See the menu",
+                      "websiteUrl": "https://acmecoffee.example/catering"
+                    },
+                    "locale": "EN_US"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "platform": {
+                      "type": "string",
+                      "const": "meta_ads"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "pageId": {
+                      "type": "string"
+                    },
+                    "form": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "leadsCount": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "status",
+                        "leadsCount",
+                        "createdAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "platform",
+                    "accountId",
+                    "profileId",
+                    "pageId",
+                    "form"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The connection lacks a permission or provider-confirmed resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionRequiredError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Provider quota or rate limit exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ads/campaigns": {
       "post": {
         "operationId": "createCampaign",
         "summary": "Create a paused campaign",
-        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply, which turn several of these on. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
+        "description": "Meta: a body with `objective` builds a full campaign — objective, daily or lifetime budget, schedule, bid strategy, targeting and a new image, video or carousel creative, or a boosted Page or Instagram post — optionally inside an existing campaign or ad set; `validateOnly: true` checks it with Meta and answers 200 with the steps checked; it creates no campaign, ad set, creative or ad, but a video given by `uploadId` or `url` is uploaded to the ad account's library (never posted) so its creative can be checked, and its `videoId` is returned for the real create to reuse. With `adSetId`, Meta also checks the ad itself under that ad set, on a dry run and before every create. On a click-to-message ad set (Messenger, Instagram Direct, WhatsApp or several), the creative's button and destinations follow the ad set: leave `linkUrl` out, pass `instagramAccountId` when Instagram Direct is a destination, and `callToAction` may be `MESSAGE_PAGE`, `INSTAGRAM_MESSAGE` or `WHATSAPP_MESSAGE`. A `502 campaign_create_failed` names the `step`, the `orphanedObjectIds`, the `videoId` the attempt uploaded or reused, and Meta's `providerError` (`code`, `subcode`, `userMessage`, `traceId`); retry with a new Idempotency-Key. `pageId` publishes the ad as another Page from `listAdPages` (`422 page_not_available` if the user cannot advertise as it); `urlTags` adds query parameters to every link in the ad; `dsa` sets the EU Digital Services Act beneficiary and payor on the new ad set, and an EU-reaching ad set Meta refuses without them answers `400 dsa_required`. `enhancements` opts the new creative in or out of Meta's Advantage+ creative features (`advantagePlusCreative` for every feature that applies to the format, `features` for single ones) and multi-advertiser ads (`multiAdvertiserAds`); left out, nothing is sent and Meta's defaults apply. A body without `objective` boosts the connection's Page post. TikTok creates a campaign, ad group and video ad; LinkedIn sponsors a post by the ad account's Page as a campaign group, campaign and creative, all drafts. Everything is created paused or as a draft: nothing spends until setAdStatus activates it. Meta: at most 30 campaigns per ad account per five minutes and 100 per day (`429 ads_change_limited`, before the Idempotency-Key is used, so the same key can be retried). Meta: changes to one ad account are spaced a couple of seconds apart and answer `429 ads_change_limited` (with `Retry-After`) when too many are queued. A status or budget equal to the current one is accepted without calling Meta. One object's status, or budget, may change four times an hour. A budget increase of more than 50% answers `409 confirmation_required` until `confirmLargeChange: true` is sent after the user confirms the amount. `422 ads_writes_paused` means Adeli has paused this workspace's ad changes.",
         "tags": [
           "Ads"
         ],
@@ -36479,6 +37216,11 @@
         "type": "http",
         "scheme": "bearer",
         "description": "An API key from Settings → API keys, sent as `Authorization: Bearer <key>`."
+      },
+      "signupToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The `signupToken` that `createAgentSignup` returned, sent as `Authorization: Bearer <signupToken>`. It works only on its own sign-up's endpoints."
       }
     },
     "schemas": {

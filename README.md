@@ -83,25 +83,31 @@ const { data } = await adeli.profiles.listProfiles();
 //      ^? { profiles: Profile[] }
 ```
 
-The client is grouped by resource: `profiles`, `accounts`, `posts`, `publications`, `comments`, `messages`, `analytics`, `ads`, `webhooks`, `usage`, and `agentSignup`.
+The client is grouped by resource: `profiles`, `accounts`, `posts`, `publications`, `comments`, `messages`, `analytics`, `ads`, `webhooks`, and `usage`. Agent sign-up, which needs no API key, is static methods on `Adeli`.
 
 ### Sign up as an agent
 
-An agent with no Adeli account can create a workspace itself. `Adeli.createAgentSignup` needs no API key and returns a client that already uses the new one:
+An agent with no Adeli account can start a sign-up itself. `Adeli.createAgentSignup` needs no API key and returns a claim link for your user and a `signupToken`. There is no API key until a person claims the sign-up; then `Adeli.waitForAgentSignupApiKey` collects it and returns a client that uses it:
 
 ```ts
 import { Adeli } from '@adeli/sdk';
 
-const { data, client } = await Adeli.createAgentSignup(
+const { data: signup } = await Adeli.createAgentSignup(
   { body: { agentName: 'My agent', contactEmail: 'user@example.com' } },
   { idempotencyKey: crypto.randomUUID() },
 );
-// Store data.apiKey: it is shown once. Give data.claim.url to your user;
-// whoever opens it, accepts the Terms and signs in owns the workspace, and the key keeps working.
-const { data: claim } = await client.agentSignup.getAgentSignup();
+// Store signup.signupId and signup.signupToken (shown once). Give signup.claim.url to your user:
+// whoever opens it, signs in and accepts the Terms owns the workspace.
+const { data: key, client } = await Adeli.waitForAgentSignupApiKey(
+  { signupId: signup.signupId, signupToken: signup.signupToken },
+  { pollIntervalSeconds: signup.pollIntervalSeconds, maxWaitMs: 30 * 60_000 },
+);
+// Store key.apiKey: it is returned once. client already uses it.
 ```
 
-Unclaimed workspaces are deleted 7 days after they were created. `contactEmail` is optional and used only to send the claim link and one reminder; set it later with `client.agentSignup.updateAgentSignup({ body: { contactEmail } })`. Each network can create 30 workspaces in 24 hours, and the call is never retried automatically. To retry after a lost response, call again with the same `idempotencyKey`: within 24 hours it returns the first sign-up, with the same API key (status 200), and the same key with a different body is 409 `idempotency_conflict`. See [Agent sign-up](https://www.tryadeli.com/docs/agent-signup).
+`waitForAgentSignupApiKey` polls at `pollIntervalSeconds` (5), honours `Retry-After`, and rejects on `410 claim_expired`, `409 api_key_already_issued` (the key was already collected; the owner can reveal or rotate it under Settings → API keys), after `maxWaitMs` (default 15 minutes) with `TimeoutError`, or when `signal` aborts. To poll yourself, call `Adeli.collectAgentSignupApiKey`: it answers 202 `{ status: 'pending' }` until the claim and 200 `{ status: 'claimed', apiKey }` once, and polling faster than `pollIntervalSeconds` is 429 `slow_down`. `Adeli.getAgentSignup` reads the claim, and `Adeli.updateAgentSignup({ signupId, signupToken, body: { contactEmail } })` sets the contact email and emails it the link. These calls send the signup token as the bearer credential, never an API key, and redact it from errors.
+
+Unclaimed sign-ups expire 7 days after they were made. `contactEmail` is optional and used only to send the claim link and one reminder. Each network can start 30 sign-ups in 24 hours, and `createAgentSignup` is never retried automatically. To retry after a lost response, call again with the same `idempotencyKey`: within 24 hours it returns the first sign-up, with the same signup token (status 200), and the same key with a different body is 409 `idempotency_conflict`. See [Agent sign-up](https://www.tryadeli.com/docs/agent-signup).
 
 ### Connect an account
 
