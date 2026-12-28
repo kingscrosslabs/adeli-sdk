@@ -20,6 +20,8 @@ export const operations = {
   updateAccount: { operationId: 'updateAccount', method: 'PATCH', path: '/profiles/{profileId}/accounts/{accountId}', retry: 'never' },
   disconnectAccount: { operationId: 'disconnectAccount', method: 'DELETE', path: '/profiles/{profileId}/accounts/{accountId}', retry: 'never' },
   refreshAccounts: { operationId: 'refreshAccounts', method: 'POST', path: '/profiles/{profileId}/accounts/refresh', retry: 'never' },
+  listFacebookPages: { operationId: 'listFacebookPages', method: 'GET', path: '/profiles/{profileId}/accounts/{accountId}/pages', retry: 'safe-read' },
+  selectFacebookPage: { operationId: 'selectFacebookPage', method: 'POST', path: '/profiles/{profileId}/accounts/{accountId}/pages', retry: 'never' },
   listPosts: { operationId: 'listPosts', method: 'GET', path: '/posts', retry: 'never' },
   createMediaUploads: { operationId: 'createMediaUploads', method: 'POST', path: '/media/uploads', retry: 'never' },
   createPost: { operationId: 'createPost', method: 'POST', path: '/posts', retry: 'never', defaultTimeoutMs: 300_000 },

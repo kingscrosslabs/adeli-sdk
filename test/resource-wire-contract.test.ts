@@ -76,6 +76,8 @@ function wireResponse(operationId: string, _status?: string): unknown {
     case 'startConnection': case 'getConnection': return { id: 'connection-1', profileId: id, platform: 'youtube', status: 'pending_authorization', accountId: null, expiresAt: '2025-01-02T00:00:00.000Z', completedAt: null, error: null, authMethod: 'facebook_login', authUrl: 'https://provider.example/auth' };
     case 'listAccounts': case 'listProfileAccounts': return { status: 'partial', accounts: [account], errors: [errorRecord] };
     case 'getAccount': case 'updateAccount': return account;
+    case 'listFacebookPages': return { accountId: id, profileId: id, platform: 'facebook', connectionStatus: 'pending_page_selection', selectedPageId: null, grantedPageCount: 1, pages: [{ id: '104729318459311', name: 'Acme Coffee', username: 'acmecoffee', category: 'Coffee shop', avatarUrl: null, followerCount: 1200 }], missingPermissions: [] };
+    case 'selectFacebookPage': return { id, accountId: id, profileId: id, platform: 'facebook', providerId: '104729318459311', displayName: 'Acme Coffee', displayIdentifier: 'acmecoffee', connectionStatus: 'connected', subscribedFields: ['messages', 'feed'] };
     case 'disconnectAccount': return { id, disconnected: true, revocationFailed: false };
     case 'refreshAccounts': return { status: 'partial', accounts: [{ id, accountId: id, profileId: id, platform: 'youtube', refreshed: true, expiresAt: '2025-01-02T00:00:00.000Z' }], errors: [errorRecord] };
     case 'listPosts': return { status: 'partial', posts: [post], errors: [errorRecord], nextCursor: 'next-page' };
@@ -167,7 +169,7 @@ type WireCase = { id: string; call: (options: RequestOptions) => Promise<ApiResp
 function jsonBody(body: Record<string, unknown>): ExpectedBody { return body; }
 function requireRequest(value: Request | undefined, id: string): Request { if (value === undefined) throw new Error(`${id}: fetch was not called`); return value; }
 // Request expectations are deliberately written independently of operations metadata; the registry is only a coverage allow-list.
-test('all 95 registered operations preserve exact wire requests and response envelopes', async () => {
+test('all 97 registered operations preserve exact wire requests and response envelopes', async () => {
   let currentFixture: WireCase | undefined;
   let returnUnauthorized = false;
   const unauthorizedDetails = { reason: 'wire-contract', nested: { preserved: true } };
@@ -196,6 +198,8 @@ test('all 95 registered operations preserve exact wire requests and response env
     { id: 'getAccount', call: (o) => client.accounts.getAccount({ path: { profileId: id, accountId: 'account/a' } }, o), method: 'GET', path: `/api/v1/profiles/${id}/accounts/account%2Fa`, status: 200, response: wireResponse('getAccount') },
     { id: 'updateAccount', call: (o) => client.accounts.updateAccount({ path: { profileId: id, accountId: id }, body: { xCapabilities: { analytics: false, inbox: true } } }, o), method: 'PATCH', path: `/api/v1/profiles/${id}/accounts/${id}`, body: jsonBody({ xCapabilities: { analytics: false, inbox: true } }), status: 200, response: wireResponse('updateAccount') },
     { id: 'disconnectAccount', call: (o) => client.accounts.disconnectAccount({ path: { profileId: id, accountId: id } }, o), method: 'DELETE', path: `/api/v1/profiles/${id}/accounts/${id}`, status: 200, response: wireResponse('disconnectAccount') },
+    { id: 'listFacebookPages', call: (o) => client.accounts.listFacebookPages({ path: { profileId: id, accountId: 'account/a' } }, o), method: 'GET', path: `/api/v1/profiles/${id}/accounts/account%2Fa/pages`, status: 200, response: wireResponse('listFacebookPages') },
+    { id: 'selectFacebookPage', call: (o) => client.accounts.selectFacebookPage({ path: { profileId: id, accountId: id }, body: { pageId: '104729318459311' } }, o), method: 'POST', path: `/api/v1/profiles/${id}/accounts/${id}/pages`, body: jsonBody({ pageId: '104729318459311' }), status: 200, response: wireResponse('selectFacebookPage') },
     { id: 'refreshAccounts', call: (o) => client.accounts.refreshAccounts({ path: { profileId: id } }, o), method: 'POST', path: `/api/v1/profiles/${id}/accounts/refresh`, status: 207, response: wireResponse('refreshAccounts') },
     { id: 'listPosts', call: (o) => client.posts.listPosts({ query: { platform: 'x', accountId: id, profileId: id, limit: 10, cursor: 'c1' } }, o), method: 'GET', path: '/api/v1/posts', query: `platform=x&accountId=${id}&profileId=${id}&limit=10&cursor=c1`, status: 207, response: wireResponse('listPosts') },
     { id: 'createMediaUploads', call: (o) => client.posts.createMediaUploads({ body: { profileId: id, platform: 'youtube', files: [{ clientId: '0', purpose: 'post_media', contentType: 'video/mp4', size: 1 }] } }, o), method: 'POST', path: '/api/v1/media/uploads', body: jsonBody({ profileId: id, platform: 'youtube', files: [{ clientId: '0', purpose: 'post_media', contentType: 'video/mp4', size: 1 }] }), status: 201, response: wireResponse('createMediaUploads') },
@@ -280,7 +284,7 @@ test('all 95 registered operations preserve exact wire requests and response env
   const { operations } = await import('../src/operations.js');
   expect(new Set(cases.map((item) => item.id))).toEqual(new Set(Object.keys(operations)));
   expect(cases).toHaveLength(Object.keys(operations).length);
-  expect(declaredSuccessPairs()).toHaveLength(109);
+  expect(declaredSuccessPairs()).toHaveLength(111);
   for (const fixture of cases) {
     for (const status of successStatuses(fixture.id)) {
       delete state.request;

@@ -201,6 +201,30 @@ export interface paths {
         patch: operations["updateAccount"];
         trace?: never;
     };
+    "/api/v1/profiles/{profileId}/accounts/{accountId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the Pages a Facebook account can connect
+         * @description Facebook only. A Facebook connect stops at `pending_page_selection` after consent: the account exists but has no Page yet. This lists the Pages that Facebook login granted, without their access tokens, so you can show the choice in your own app and bind one with `POST` on this path. Works while the Facebook login is valid, so a choice can be made after the connection session's authorization window has passed. `grantedPageCount` above zero with an empty `pages` list means Meta granted Pages Adeli could not read.
+         */
+        get: operations["listFacebookPages"];
+        put?: never;
+        /**
+         * Choose a Facebook account's Page
+         * @description Facebook only. Binds one of the listed Pages. This finishes a Facebook connect: the account becomes `connected` and a connection session still `processing` for this profile becomes `connected`. On a connected account it switches the Page. Returns the account. A Page this login can't connect answers `409 page_not_available`; an expired login answers `422 connection_expired`, and needs a new connect.
+         */
+        post: operations["selectFacebookPage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profiles/{profileId}/accounts/refresh": {
         parameters: {
             query?: never;
@@ -3591,6 +3615,212 @@ export interface operations {
             };
             /** @description The request conflicts with existing state */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listFacebookPages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The profile's id. */
+                profileId: string;
+                /** @description The connected account's id. */
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @constant */
+                        platform: "facebook";
+                        /** @enum {string} */
+                        connectionStatus: "connected" | "reconnect_required" | "pending_page_selection";
+                        selectedPageId: string | null;
+                        grantedPageCount: number | null;
+                        missingPermissions: string[];
+                        pages: {
+                            id: string;
+                            name: string;
+                            username: string | null;
+                            category: string | null;
+                            avatarUrl: string | null;
+                            followerCount: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Invalid request or provider failure */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    selectFacebookPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The profile's id. */
+                profileId: string;
+                /** @description The connected account's id. */
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description A Page `id` from GET /api/v1/profiles/{profileId}/accounts/{accountId}/pages. */
+                    pageId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        accountId: string;
+                        /** Format: uuid */
+                        profileId: string;
+                        /** @enum {string} */
+                        platform: "instagram" | "tiktok" | "tiktok_ads" | "facebook" | "meta_ads" | "whatsapp" | "youtube" | "x" | "bluesky" | "threads" | "linkedin" | "linkedin_ads";
+                        providerId: string | null;
+                        displayName: string | null;
+                        displayIdentifier: string | null;
+                        /** @enum {string} */
+                        authMethod?: "unified_login" | "instagram_login" | "facebook_login";
+                        /** @enum {string} */
+                        connectionStatus: "connected" | "expired" | "reconnect_required" | "pending_page_selection" | "setup_incomplete";
+                        xCapabilities?: {
+                            analytics: boolean;
+                            inbox: boolean;
+                        };
+                        subscribedFields: string[];
+                    };
+                };
+            };
+            /** @description Invalid request or provider failure */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Missing or invalid API key */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`) */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description Profile, account, or object not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The request conflicts with existing state */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+            /** @description The connected account cannot perform this operation */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
