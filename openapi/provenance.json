@@ -1,8 +1,8 @@
 {
-  "source": "adeli-core-working-tree",
+  "source": "adeli-core-main-7431bc3a-facebook-page-selection",
   "specUrl": "candidate file",
-  "retrievedAt": "2026-12-20T15:57:22.847Z",
-  "sha256": "d1047d28a9d3f8d408eeb1b316e81b1a21a23cc68cfabd7d738aca761a982ca9",
+  "retrievedAt": "2026-12-28T20:19:44.521Z",
+  "sha256": "6d7852578bd93db7bae72944a9d74f81b2bfa90647aa6b4ede6107a2c288fd69",
   "upstreamCommit": null,
   "status": "candidate-unreleased"
 }

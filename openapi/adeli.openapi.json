@@ -4196,6 +4196,448 @@
         }
       }
     },
+    "/api/v1/profiles/{profileId}/accounts/{accountId}/pages": {
+      "get": {
+        "operationId": "listFacebookPages",
+        "summary": "List the Pages a Facebook account can connect",
+        "description": "Facebook only. A Facebook connect stops at `pending_page_selection` after consent: the account exists but has no Page yet. This lists the Pages that Facebook login granted, without their access tokens, so you can show the choice in your own app and bind one with `POST` on this path. Works while the Facebook login is valid, so a choice can be made after the connection session's authorization window has passed. `grantedPageCount` above zero with an empty `pages` list means Meta granted Pages Adeli could not read.",
+        "tags": [
+          "Accounts"
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "description": "The profile's id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "The connected account's id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "const": "facebook"
+                    },
+                    "connectionStatus": {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "reconnect_required",
+                        "pending_page_selection"
+                      ]
+                    },
+                    "selectedPageId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "grantedPageCount": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "missingPermissions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pages": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "category": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "avatarUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "followerCount": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "username",
+                          "category",
+                          "avatarUrl",
+                          "followerCount"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "profileId",
+                    "platform",
+                    "connectionStatus",
+                    "selectedPageId",
+                    "grantedPageCount",
+                    "missingPermissions",
+                    "pages"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "selectFacebookPage",
+        "summary": "Choose a Facebook account's Page",
+        "description": "Facebook only. Binds one of the listed Pages. This finishes a Facebook connect: the account becomes `connected` and a connection session still `processing` for this profile becomes `connected`. On a connected account it switches the Page. Returns the account. A Page this login can't connect answers `409 page_not_available`; an expired login answers `422 connection_expired`, and needs a new connect.",
+        "tags": [
+          "Accounts"
+        ],
+        "parameters": [
+          {
+            "name": "profileId",
+            "in": "path",
+            "required": true,
+            "description": "The profile's id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "accountId",
+            "in": "path",
+            "required": true,
+            "description": "The connected account's id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pageId": {
+                    "type": "string",
+                    "pattern": "^\\d{1,64}$",
+                    "description": "A Page `id` from GET /api/v1/profiles/{profileId}/accounts/{accountId}/pages."
+                  }
+                },
+                "required": [
+                  "pageId"
+                ],
+                "additionalProperties": false
+              },
+              "examples": {
+                "default": {
+                  "summary": "Connect the Page your customer chose",
+                  "value": {
+                    "pageId": "104729318459311"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "accountId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "profileId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "platform": {
+                      "type": "string",
+                      "enum": [
+                        "instagram",
+                        "tiktok",
+                        "tiktok_ads",
+                        "facebook",
+                        "meta_ads",
+                        "whatsapp",
+                        "youtube",
+                        "x",
+                        "bluesky",
+                        "threads",
+                        "linkedin",
+                        "linkedin_ads"
+                      ]
+                    },
+                    "providerId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "displayName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "displayIdentifier": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "authMethod": {
+                      "type": "string",
+                      "enum": [
+                        "unified_login",
+                        "instagram_login",
+                        "facebook_login"
+                      ]
+                    },
+                    "connectionStatus": {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "expired",
+                        "reconnect_required",
+                        "pending_page_selection",
+                        "setup_incomplete"
+                      ]
+                    },
+                    "xCapabilities": {
+                      "type": "object",
+                      "properties": {
+                        "analytics": {
+                          "type": "boolean"
+                        },
+                        "inbox": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "analytics",
+                        "inbox"
+                      ]
+                    },
+                    "subscribedFields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "accountId",
+                    "profileId",
+                    "platform",
+                    "providerId",
+                    "displayName",
+                    "displayIdentifier",
+                    "connectionStatus",
+                    "subscribedFields"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The workspace's plan does not allow this: the account does not fit the plan (`billing_required`), X needs a paid plan (`x_billing_required`), the plan's send limit is reached (`usage_limit_reached`), or analytics need a paid plan (`plan_required`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Profile, account, or object not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with existing state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The connected account cannot perform this operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Invalid request or provider failure",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/profiles/{profileId}/accounts/refresh": {
       "post": {
         "operationId": "refreshAccounts",

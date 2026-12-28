@@ -28,6 +28,12 @@ export type UpdateAccountBody = OperationJsonBody<'updateAccount'>;
 export type ListAccountsQuery = OperationQuery<'listAccounts'>;
 export type AccountPath = OperationPath<'getAccount'>;
 export type DisconnectAccountResponse = OperationSuccessBody<'disconnectAccount'>;
+/** The Pages a Facebook account's login can connect, without Page access tokens. */
+export type FacebookPagesResponse = OperationSuccessBody<'listFacebookPages'>;
+export type FacebookPage = FacebookPagesResponse['pages'][number];
+export type SelectFacebookPageBody = OperationJsonBody<'selectFacebookPage'>;
+/** The account after its Page is bound, plus the webhook fields Adeli subscribed. */
+export type FacebookPageSelectedResponse = OperationSuccessBody<'selectFacebookPage'>;
 
 export class AccountsResource {
   constructor(private readonly transport: Transport) {}
@@ -48,5 +54,13 @@ export class AccountsResource {
   }
   refreshAccounts(args: { readonly path: { readonly profileId: string } }, options: RequestOptions = {}): Promise<ApiResponse<RefreshAccountsResponse>> {
     return this.transport.request({ operation: operations.refreshAccounts, path: args.path, signal: options.signal, timeoutMs: options.timeoutMs });
+  }
+  /** List the Pages a Facebook account can bind, for a connect waiting in `pending_page_selection`. */
+  listFacebookPages(args: { readonly path: AccountPath }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPagesResponse>> {
+    return this.transport.request({ operation: operations.listFacebookPages, path: args.path, signal: options.signal, timeoutMs: options.timeoutMs });
+  }
+  /** Bind one of those Pages. The account and its waiting connect session become `connected`. */
+  selectFacebookPage(args: { readonly path: AccountPath; readonly body: SelectFacebookPageBody }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPageSelectedResponse>> {
+    return this.transport.request({ operation: operations.selectFacebookPage, path: args.path, body: args.body, signal: options.signal, timeoutMs: options.timeoutMs });
   }
 }

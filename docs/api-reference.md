@@ -5,7 +5,7 @@
 Generated from `src/operations.ts` metadata, AST-extracted resource method declarations, and the checked-in verified public docs mapping `openapi/docs-links.json`; this file is not hand-maintained.
 
 - Contract status: **candidate-unreleased**
-- Candidate OpenAPI SHA-256: `d1047d28a9d3f8d408eeb1b316e81b1a21a23cc68cfabd7d738aca761a982ca9`
+- Candidate OpenAPI SHA-256: `6d7852578bd93db7bae72944a9d74f81b2bfa90647aa6b4ede6107a2c288fd69`
 - Public endpoint documentation: https://www.tryadeli.com/docs/
 
 | Resource | Method signature | HTTP | Path | Endpoint docs |
@@ -27,6 +27,8 @@ Generated from `src/operations.ts` metadata, AST-extracted resource method decla
 | accounts | `updateAccount(args: { readonly path: AccountPath; readonly body: UpdateAccountBody }, options: RequestOptions = {}): Promise<ApiResponse<AccountUpdateResponse>>` | PATCH | `/profiles/{profileId}/accounts/{accountId}` | [api/accounts/update-x-account](https://www.tryadeli.com/docs/api/accounts/update-x-account) |
 | accounts | `disconnectAccount(args: { readonly path: AccountPath }, options: RequestOptions = {}): Promise<ApiResponse<DisconnectAccountResponse>>` | DELETE | `/profiles/{profileId}/accounts/{accountId}` | [api/accounts/disconnect-account](https://www.tryadeli.com/docs/api/accounts/disconnect-account) |
 | accounts | `refreshAccounts(args: { readonly path: { readonly profileId: string } }, options: RequestOptions = {}): Promise<ApiResponse<RefreshAccountsResponse>>` | POST | `/profiles/{profileId}/accounts/refresh` | [api/accounts/refresh-tokens](https://www.tryadeli.com/docs/api/accounts/refresh-tokens) |
+| accounts | `listFacebookPages(args: { readonly path: AccountPath }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPagesResponse>>` | GET | `/profiles/{profileId}/accounts/{accountId}/pages` | [api/connect/list-facebook-pages](https://www.tryadeli.com/docs/api/connect/list-facebook-pages) |
+| accounts | `selectFacebookPage(args: { readonly path: AccountPath; readonly body: SelectFacebookPageBody }, options: RequestOptions = {}): Promise<ApiResponse<FacebookPageSelectedResponse>>` | POST | `/profiles/{profileId}/accounts/{accountId}/pages` | [api/connect/select-facebook-page](https://www.tryadeli.com/docs/api/connect/select-facebook-page) |
 | posts | `listPosts(args: { readonly query?: PostsQuery } = {}, options: RequestOptions = {}): Promise<ApiResponse<PostListResponse>>` | GET | `/posts` | [api/posts/list-posts](https://www.tryadeli.com/docs/api/posts/list-posts) |
 | posts | `createMediaUploads(args: { readonly body: CreateMediaUploadsBody }, options: RequestOptions = {}): Promise<ApiResponse<CreateMediaUploadsResponse>>` | POST | `/media/uploads` | [api/posts/create-media-uploads](https://www.tryadeli.com/docs/api/posts/create-media-uploads) |
 | posts | `createPost(args: { readonly body: CreatePostWithFiles \| TikTokMultipartBody }, options: DirectUploadOptions = {}): Promise<ApiResponse<SuccessBody<'createPost'>>>` | POST | `/posts` | [api/posts/publish-instagram](https://www.tryadeli.com/docs/api/posts/publish-instagram)<br>[api/posts/publish-facebook](https://www.tryadeli.com/docs/api/posts/publish-facebook)<br>[api/posts/publish-tiktok](https://www.tryadeli.com/docs/api/posts/publish-tiktok)<br>[api/posts/publish-youtube](https://www.tryadeli.com/docs/api/posts/publish-youtube)<br>[api/posts/publish-x](https://www.tryadeli.com/docs/api/posts/publish-x)<br>[api/posts/publish-bluesky](https://www.tryadeli.com/docs/api/posts/publish-bluesky) |

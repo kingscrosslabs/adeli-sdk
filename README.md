@@ -121,6 +121,22 @@ await waitForConnection(
 );
 ```
 
+### Choose a Facebook Page
+
+A Facebook connect ends with choosing which Page to connect, and your app shows that choice. After consent the session stays `processing` with the pending `accountId` set; `waitForConnection` keeps waiting until the Page is chosen, so read the session with `getConnection` instead:
+
+```ts
+const { data: pending } = await adeli.profiles.getConnection({ path: { profileId, connectionSessionId } });
+if (pending.status === 'processing' && pending.accountId) {
+  const path = { profileId, accountId: pending.accountId };
+  const { data } = await adeli.accounts.listFacebookPages({ path });
+  // show data.pages to your customer, then bind the one they pick:
+  await adeli.accounts.selectFacebookPage({ path, body: { pageId: data.pages[0]!.id } });
+}
+```
+
+The account and the session both become `connected`. See [Choosing the Facebook Page](https://www.tryadeli.com/docs/api/connect#choosing-the-facebook-page) for resuming a connect later.
+
 ### Request only the permissions you need
 
 For Instagram, pass `capabilities` to ask only for what your product does. The consent screen then leaves out the rest, which makes customers more likely to approve it. `InstagramCapabilities` has presets:

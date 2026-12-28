@@ -19,6 +19,8 @@
     "updateAccount": [{"method":"PATCH","path":"/api/v1/profiles/{profileId}/accounts/{accountId}","href":"/docs/api/accounts/update-x-account"}],
     "disconnectAccount": [{"method":"DELETE","path":"/api/v1/profiles/{profileId}/accounts/{accountId}","href":"/docs/api/accounts/disconnect-account"}],
     "refreshAccounts": [{"method":"POST","path":"/api/v1/profiles/{profileId}/accounts/refresh","href":"/docs/api/accounts/refresh-tokens"}],
+    "listFacebookPages": [{"method":"GET","path":"/api/v1/profiles/{profileId}/accounts/{accountId}/pages","href":"/docs/api/connect/list-facebook-pages"}],
+    "selectFacebookPage": [{"method":"POST","path":"/api/v1/profiles/{profileId}/accounts/{accountId}/pages","href":"/docs/api/connect/select-facebook-page"}],
     "listPosts": [{"method":"GET","path":"/api/v1/posts","href":"/docs/api/posts/list-posts"}],
     "createMediaUploads": [{"method":"POST","path":"/api/v1/media/uploads","href":"/docs/api/posts/create-media-uploads"}],
     "createPost": [

@@ -40,7 +40,7 @@ Most operations require a profile or connected account scope. Organization-wide 
 
 ## Polling and comment iteration
 
-Polling helpers are explicit bounded workflows: pass both a positive `intervalMs` and positive total `timeoutMs` (each no greater than `2_147_483_647` milliseconds), and optionally an `AbortSignal`. `waitForConnection`, `waitForInstagramPost`, `waitForTikTokPost`, `waitForFacebookPost`, `waitForYouTubeVideo`, and `waitForPublication` return the terminal API response, including provider failure states; they throw only for local timeout, cancellation, or an unfamiliar provider status. Facebook video `READY`/`ERROR` is separate from a connection's `pending_page_selection` dashboard handoff.
+Polling helpers are explicit bounded workflows: pass both a positive `intervalMs` and positive total `timeoutMs` (each no greater than `2_147_483_647` milliseconds), and optionally an `AbortSignal`. `waitForConnection`, `waitForInstagramPost`, `waitForTikTokPost`, `waitForFacebookPost`, `waitForYouTubeVideo`, and `waitForPublication` return the terminal API response, including provider failure states; they throw only for local timeout, cancellation, or an unfamiliar provider status. Facebook video `READY`/`ERROR` is separate from a connection's `pending_page_selection` step. A Facebook session stays `processing` until a Page is chosen with `accounts.selectFacebookPage`, so `waitForConnection` keeps waiting through that step.
 
 ```ts
 import { waitForYouTubeVideo } from '@adeli/sdk/helpers';
